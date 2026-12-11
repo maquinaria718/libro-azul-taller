@@ -38,7 +38,7 @@
   </section>
   <section class="card" id="secDet">
     <h2><span class="chev">»</span>Detalle <span id="detRub" style="color:var(--orange)"></span></h2>
-    <p class="hint"><a href="#" id="clr">Ver todos los rubros</a> · <input type="search" id="fBus" placeholder="Buscar" style="height:30px;width:340px;padding:0 10px;border:1px solid var(--line);border-radius:4px"></p>
+    <p class="hint"><a href="#" id="clr">Ver todas las categorías</a> · <input type="search" id="fBus" placeholder="Buscar" style="height:30px;width:340px;padding:0 10px;border:1px solid var(--line);border-radius:4px"></p>
     <div class="wrap tall"><table class="tbl" id="tDet"></table></div>
   </section>
 </main>
@@ -65,7 +65,9 @@
   const CAMPOS=["Clave","Nivel","Período","Coordinador/Jefe","Rubro Libro Azul","Centro de coste","Clase de coste","Denom.clase de coste","Real","Flexible","R - F","Comentario","Autor","Fecha"];
   let F,COM=new Map(),RUB=null,EDIT=null,MATS=new Map(),ABIERTOS=new Set();
   /* ---- detalle de "qué es" (data/detalle.csv: material, texto de pedido, proveedor) ---- */
-  let DET=[];
+  let DET=[],CAT=new Map();
+  async function cargarCat(){try{CAT=new Map();LA.parseCsv(await LA.txt("data/categorias.csv")).forEach(r=>{const c=(r["CAT"]||"").trim().toUpperCase(),d=r["Descripción categoría"]||"",k=(r["Categoria"]||"").trim().toUpperCase();if(c)CAT.set(c,d);if(k&&!CAT.has(k))CAT.set(k,d)})}catch(e){}}
+  const desc=o=>CAT.get(String(o||"").split("/")[0].trim().toUpperCase())||"";
   async function cargarDetalle(){try{DET=LA.parseCsv(await LA.txt("data/detalle.csv")).map(r=>({per:String(parseInt(r["Período"],10)),ceco:(r["Centro de coste"]||"").trim(),cta:(r["Clase de coste"]||"").trim(),mat:(r["Material"]||"").trim(),dmat:(r["Descripción material"]||"").trim(),ped:(r["Texto de pedido"]||"").trim(),prov:(r["Denominación"]||"").trim(),cab:(r["Texto cab.documento"]||"").trim(),real:+r["Real"]||0,flex:+r["Flexible"]||0}))}catch(e){DET=[]}}
   function itemsPorCuenta(){
     const pers=new Set(F.sel("per")),m=new Map();
@@ -98,36 +100,36 @@
 
   function celda(k,d,ctx){
     const c=COM.get(k),j=esc(JSON.stringify(ctx));
-    if(c&&c.Comentario)return `<td class="cm"><div class="txt">${esc(c.Comentario)}</div><div class="by">${esc(c.Autor)} · ${esc((c.Fecha||"").slice(0,10))}<button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
+    if(c&&c.Comentario)return `<td class="cm"><div class="txt">${esc(c.Comentario)}</div><div class="by"><button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
     if(d>0.5)return `<td class="cm"><button class="add" data-k="${esc(k)}" data-c="${j}">Comentar</button></td>`;
     return `<td class="cm"></td>`;
   }
   function pintar(){
     const rows=LA.BASE.filter(F.pasa),pend=$("fPend").checked;
-    const gen=LA.agrupar(rows,r=>r.clas+"\u0001"+r.rub).sort((a,b)=>a.k.localeCompare(b.k,"es"));
+    const gen=LA.agrupar(rows,r=>r.obj).filter(g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5).sort((a,b)=>a.k.localeCompare(b.k,"es",{numeric:true}));
     const det=LA.agrupar(rows,r=>r.ceco+"\u0001"+r.cta);
     const tot=gen.reduce((a,g)=>{a.r+=g.v[iR()];a.f+=g.v[iF()];a.d+=dif(g.v);return a},{r:0,f:0,d:0});
     const sg=gen.filter(g=>dif(g.v)>0.5),sd=det.filter(g=>dif(g.v)>0.5);
-    const cg=sg.filter(g=>COM.get(kG(g.ref.rub))?.Comentario).length,cd=sd.filter(g=>COM.get(kD(g.ref.ceco,g.ref.cta))?.Comentario).length;
+    const cg=sg.filter(g=>COM.get(kG(g.ref.obj))?.Comentario).length,cd=sd.filter(g=>COM.get(kD(g.ref.ceco,g.ref.cta))?.Comentario).length;
     const ahorro=det.filter(g=>dif(g.v)<-0.5).reduce((a,g)=>a+dif(g.v),0),sobre=sd.reduce((a,g)=>a+dif(g.v),0);
     $("kpis").innerHTML=[
       ["Real",money(tot.r),"",""],["Flexible",money(tot.f),"",""],
       ["R - F",`<span class="${cls(tot.d)}">${money(tot.d)}</span>`,`Sobregiros <span class="pos">${money(sobre)}</span> · Ahorros <span class="neg">${money(ahorro)}</span>`,"o"],
-      ["Sobregiros",`${sg.length} <small style="font-size:14px">rubros</small>`,`${sd.length} Centro de coste / Clase de coste`,"o"],
+      ["Sobregiros",`${sg.length} <small style="font-size:14px">categorías</small>`,`${sd.length} Centro de coste / Clase de coste`,"o"],
       ["Comentados",`${cg+cd} / ${sg.length+sd.length}`,`Pendientes: ${(sg.length-cg)+(sd.length-cd)}`,""]
     ].map(([l,v,s,c])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
     // general
-    let h=`<thead><tr><th class="t">Clasificacion Costo</th><th class="t">Rubro Libro Azul</th><th>Real</th><th>Flexible</th><th>R - F</th><th></th><th class="t">Comentario general</th></tr></thead><tbody>`;
-    gen.forEach(g=>{const d=dif(g.v),k=kG(g.ref.rub);if(pend&&!(d>0.5&&!COM.get(k)?.Comentario))return;
-      h+=`<tr class="clk${RUB===g.ref.rub?" sel":""}" data-r="${esc(g.ref.rub)}"><td class="t c1">${esc(g.ref.clas)}</td><td class="t">${esc(g.ref.rub)}</td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(d)}">${money(d)}</td><td>${d>0.5?'<span class="tag r">Sobregiro</span>':(d<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,d,{nivel:"General",rub:g.ref.rub,real:g.v[iR()],flex:g.v[iF()],d})}</tr>`});
+    let h=`<thead><tr><th class="t">Categoría</th><th class="t">Descripción</th><th>Real</th><th>Flexible</th><th>Diferencia</th><th>Estado</th><th class="t">Comentario</th></tr></thead><tbody>`;
+    gen.forEach(g=>{const d=dif(g.v),k=kG(g.ref.obj);if(pend&&!(d>0.5&&!COM.get(k)?.Comentario))return;
+      h+=`<tr class="clk${RUB===g.ref.obj?" sel":""}" data-r="${esc(g.ref.obj)}"><td class="t">${esc(g.ref.obj||"(blank)")}</td><td class="t">${esc(desc(g.ref.obj))}</td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(d)}">${money(d)}</td><td>${d>0.5?'<span class="tag r">Sobregiro</span>':(d<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,d,{nivel:"General",rub:g.ref.obj,real:g.v[iR()],flex:g.v[iF()],d})}</tr>`});
     h+=`<tr class="gt"><td class="t" colspan="2">Grand Total</td><td>${money(tot.r)}</td><td>${money(tot.f)}</td><td class="${cls(tot.d)}">${money(tot.d)}</td><td></td><td></td></tr>`;
     $("tGen").innerHTML=h+"</tbody>";
     // detalle
     const q=$("fBus").value.trim().toLowerCase();
-    const base=rows.filter(r=>!RUB||r.rub===RUB);
-    const dr=LA.agrupar(base,r=>r.ceco+"\u0001"+r.cta).sort((a,b)=>dif(b.v)-dif(a.v));
+    const base=rows.filter(r=>RUB===null||r.obj===RUB);
+    const dr=LA.agrupar(base,r=>r.ceco+"\u0001"+r.cta).filter(g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5).sort((a,b)=>dif(b.v)-dif(a.v));
     MATS=itemsPorCuenta();
-    $("detRub").textContent=RUB?"· "+RUB:"";
+    $("detRub").textContent=RUB!==null?"· "+(RUB||"(blank)"):"";
     let d=`<thead><tr><th class="t">Centro de coste</th><th class="t">Clase de coste</th><th class="t">Denom.clase de coste</th><th class="t">Rubro Libro Azul</th><th class="t">Coordinador/Jefe</th><th>Real</th><th>Flexible</th><th>R - F</th><th class="t">Comentario detalle</th></tr></thead><tbody>`;let n=0;
     dr.forEach(g=>{const r=g.ref,x=dif(g.v),k=kD(r.ceco,r.cta),c=COM.get(k);
       if(pend&&!(x>0.5&&!c?.Comentario))return;
@@ -148,12 +150,12 @@
   document.addEventListener("click",e=>{
     const b=e.target.closest(".cm button");if(b){e.stopPropagation();abrir(b.dataset.k,JSON.parse(b.dataset.c));return}
     const t2=e.target.closest("tr.clk2");if(t2){const kk=t2.dataset.kk;ABIERTOS.has(kk)?ABIERTOS.delete(kk):ABIERTOS.add(kk);pintar();return}
-    const tr=e.target.closest("tr.clk");if(tr){RUB=RUB===tr.dataset.r?null:tr.dataset.r;pintar();if(RUB)$("secDet").scrollIntoView({behavior:"smooth"})}
+    const tr=e.target.closest("tr.clk");if(tr){RUB=RUB===tr.dataset.r?null:tr.dataset.r;pintar();if(RUB!==null)$("secDet").scrollIntoView({behavior:"smooth"})}
   });
   function abrir(k,c){
     if(!store.get("tok")||!store.get("nom")){LA.toast("Primero registra tu nombre y token en Mi usuario");cfg();return}
     EDIT={k,c};
-    $("mT").textContent=c.nivel==="General"?"Comentario general · "+c.rub:"Comentario detalle · "+c.ceco+" · "+c.cta;
+    $("mT").textContent=c.nivel==="General"?"Comentario general · "+(c.rub||"(blank)")+(desc(c.rub)?" · "+desc(c.rub):""):"Comentario detalle · "+c.ceco+" · "+c.cta;
     $("mC").innerHTML=`Período: <b>${esc(txtSel("per")==="TODOS"?"(Todos)":F.sel("per").join(", "))}</b> · Coordinador/Jefe: <b>${esc(c.coord||(txtSel("coord")==="TODOS"?"(Todos)":F.sel("coord").join(", ")))}</b>${c.den?" · "+esc(c.den):""}<br>Real ${money(c.real)} · Flexible ${money(c.flex)} · R - F <b class="pos">${money(c.d)}</b>`;
     $("mX").value=COM.get(k)?.Comentario||"";$("mM").textContent="";$("ov").classList.add("on");setTimeout(()=>$("mX").focus(),50);
   }
@@ -178,10 +180,10 @@
   $("fPend").onchange=pintar;$("fBus").oninput=pintar;$("clr").onclick=e=>{e.preventDefault();RUB=null;pintar()};
   $("bCsv").onclick=()=>{const csv="﻿"+Papa.unparse({fields:CAMPOS,data:[...COM.values()].map(r=>CAMPOS.map(f=>r[f]??""))});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="comentarios.csv";a.click()};
 
-  function armar(){F=LA.crearFiltros("fSeg",["per","coord","cat","ceco","cta","rub"],pintar,{defaults:null});const c=store.get("coord");}
-  armar();await Promise.all([leerComentarios(),cargarDetalle()]);pintar();
+  function armar(){F=LA.crearFiltros("fSeg",["per","coord","rub"],pintar,{defaults:null});const c=store.get("coord");}
+  armar();await Promise.all([leerComentarios(),cargarDetalle(),cargarCat()]);pintar();
   setInterval(async()=>{await leerComentarios();pintar()},180000); // comentarios de otros, cada 3 min
-  LA.vigilar(async()=>{armar();await cargarDetalle();pintar()});
+  LA.vigilar(async()=>{armar();await Promise.all([cargarDetalle(),cargarCat()]);pintar()});
 })();
 </script>
 </body>
