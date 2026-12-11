@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seguimiento · Libro Azul Taller 26-27</title>
-<style>.tbl tr.clk2{cursor:pointer}.tbl tr.clk2:hover td{background:#FFF8F3}.tog{display:inline-block;width:16px;color:var(--orange);font-weight:900}.tbl tr.mh td{background:#F4F6F7;color:var(--gray);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:6px 12px}.tbl tr.mr td{font-size:13px;background:#FCFCFC;padding:6px 12px}</style>
+<style>th.srt{cursor:pointer;user-select:none}th.srt:hover{color:var(--orange)}.tbl tr.clk2{cursor:pointer}.tbl tr.clk2:hover td{background:#FFF8F3}.tog{display:inline-block;width:16px;color:var(--orange);font-weight:900}.tbl tr.mh td{background:#F4F6F7;color:var(--gray);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:6px 12px}.tbl tr.mr td{font-size:13px;background:#FCFCFC;padding:6px 12px}</style>
 <link rel="icon" href="assets/logo-blanco.png">
 <link rel="stylesheet" href="assets/app.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -26,6 +26,7 @@
 <div class="filters">
   <div id="fSeg" style="display:contents"></div>
   <label class="chk"><input type="checkbox" id="fPend"> Solo sobregiros sin comentario</label>
+  <label class="chk"><input type="checkbox" id="fBlank"> Mostrar (blank)</label>
   <div class="sp"></div>
   <button class="btn g" id="bCsv">Descargar comentarios</button>
   <button class="btn n" id="bCfg">Mi usuario</button>
@@ -38,7 +39,7 @@
   </section>
   <section class="card" id="secDet">
     <h2><span class="chev">»</span>Detalle <span id="detRub" style="color:var(--orange)"></span></h2>
-    <p class="hint"><a href="#" id="clr">Ver todas las categorías</a> · <input type="search" id="fBus" placeholder="Buscar" style="height:30px;width:340px;padding:0 10px;border:1px solid var(--line);border-radius:4px"></p>
+    <p class="hint"><a href="#" id="clr">Ver todas las categorías</a> · <button class="btn g sm" id="bCols" type="button">+ Más columnas</button> · Clic en ▸ para ver Código SAP y Descripción material · <input type="search" id="fBus" placeholder="Buscar" style="height:30px;width:340px;padding:0 10px;border:1px solid var(--line);border-radius:4px"></p>
     <div class="wrap tall"><table class="tbl" id="tDet"></table></div>
   </section>
 </main>
@@ -104,22 +105,33 @@
     if(d>0.5)return `<td class="cm"><button class="add" data-k="${esc(k)}" data-c="${j}">Comentar</button></td>`;
     return `<td class="cm"></td>`;
   }
+  /* ---- filtros fijos del Libro Azul (Clase de coste, Categoria, Centro de coste) ---- */
+  function fijos(){const P=(LA.FILTROS&&LA.FILTROS.principal)||{},m=[["cat","Categoria"],["ceco","Centro de coste"],["cta","Clase de coste"]].filter(([k,c])=>Array.isArray(P[c])&&P[c].length).map(([k,c])=>[k,new Set(P[c].map(String))]);return r=>m.every(([k,s])=>s.has(r[k]))}
+  /* ---- orden: por defecto Diferencia de mayor a menor (sobregiros primero) ---- */
+  const ORD={gen:{c:"dif",dir:-1},det:{c:"dif",dir:-1}};
+  function ordenar(arr,o,val){return arr.sort((a,b)=>{const x=val(a,o.c),y=val(b,o.c);return (typeof x==="string"?String(x).localeCompare(String(y),"es",{numeric:true}):x-y)*o.dir})}
+  function th(t,key,cual,cls){const o=ORD[cual],a=o.c===key?(o.dir<0?" ▼":" ▲"):"";return `<th class="srt ${cls||""}" data-s="${cual}" data-c="${key}">${t}${a}</th>`}
+  let MASCOL=false;
   function pintar(){
-    const rows=LA.BASE.filter(F.pasa),pend=$("fPend").checked;
-    const gen=LA.agrupar(rows,r=>r.obj).filter(g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5).sort((a,b)=>a.k.localeCompare(b.k,"es",{numeric:true}));
-    const det=LA.agrupar(rows,r=>r.ceco+"\u0001"+r.cta);
-    const tot=gen.reduce((a,g)=>{a.r+=g.v[iR()];a.f+=g.v[iF()];a.d+=dif(g.v);return a},{r:0,f:0,d:0});
+    const fx=fijos(),rows=LA.BASE.filter(r=>F.pasa(r)&&fx(r)),pend=$("fPend").checked,blank=$("fBlank").checked;
+    const vivo=g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5;
+    const genT=LA.agrupar(rows,r=>r.obj).filter(vivo);
+    const gen=genT.filter(g=>blank||g.ref.obj);
+    const det=LA.agrupar(rows,r=>r.ceco+"\u0001"+r.cta).filter(vivo);
+    const tot=genT.reduce((a,g)=>{a.r+=g.v[iR()];a.f+=g.v[iF()];a.d+=dif(g.v);return a},{r:0,f:0,d:0});
     const sg=gen.filter(g=>dif(g.v)>0.5),sd=det.filter(g=>dif(g.v)>0.5);
     const cg=sg.filter(g=>COM.get(kG(g.ref.obj))?.Comentario).length,cd=sd.filter(g=>COM.get(kD(g.ref.ceco,g.ref.cta))?.Comentario).length;
     const ahorro=det.filter(g=>dif(g.v)<-0.5).reduce((a,g)=>a+dif(g.v),0),sobre=sd.reduce((a,g)=>a+dif(g.v),0);
     $("kpis").innerHTML=[
       ["Real",money(tot.r),"",""],["Flexible",money(tot.f),"",""],
-      ["R - F",`<span class="${cls(tot.d)}">${money(tot.d)}</span>`,`Sobregiros <span class="pos">${money(sobre)}</span> · Ahorros <span class="neg">${money(ahorro)}</span>`,"o"],
+      ["Diferencia",`<span class="${cls(tot.d)}">${money(tot.d)}</span>`,`Sobregiros <span class="pos">${money(sobre)}</span> · Ahorros <span class="neg">${money(ahorro)}</span>`,"o"],
       ["Sobregiros",`${sg.length} <small style="font-size:14px">categorías</small>`,`${sd.length} Centro de coste / Clase de coste`,"o"],
       ["Comentados",`${cg+cd} / ${sg.length+sd.length}`,`Pendientes: ${(sg.length-cg)+(sd.length-cd)}`,""]
     ].map(([l,v,s,c])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
     // general
-    let h=`<thead><tr><th class="t">Categoría</th><th class="t">Descripción</th><th>Real</th><th>Flexible</th><th>Diferencia</th><th>Estado</th><th class="t">Comentario</th></tr></thead><tbody>`;
+    const vG=(g,c)=>c==="cat"?(g.ref.obj||""):c==="desc"?desc(g.ref.obj):c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
+    ordenar(gen,ORD.gen,vG);
+    let h=`<thead><tr>${th("Categoría","cat","gen","t")}${th("Descripción","desc","gen","t")}${th("Real","real","gen")}${th("Flexible","flex","gen")}${th("Diferencia","dif","gen")}<th>Estado</th><th class="t">Comentario</th></tr></thead><tbody>`;
     gen.forEach(g=>{const d=dif(g.v),k=kG(g.ref.obj);if(pend&&!(d>0.5&&!COM.get(k)?.Comentario))return;
       h+=`<tr class="clk${RUB===g.ref.obj?" sel":""}" data-r="${esc(g.ref.obj)}"><td class="t">${esc(g.ref.obj||"(blank)")}</td><td class="t">${esc(desc(g.ref.obj))}</td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(d)}">${money(d)}</td><td>${d>0.5?'<span class="tag r">Sobregiro</span>':(d<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,d,{nivel:"General",rub:g.ref.obj,real:g.v[iR()],flex:g.v[iF()],d})}</tr>`});
     h+=`<tr class="gt"><td class="t" colspan="2">Grand Total</td><td>${money(tot.r)}</td><td>${money(tot.f)}</td><td class="${cls(tot.d)}">${money(tot.d)}</td><td></td><td></td></tr>`;
@@ -127,27 +139,34 @@
     // detalle
     const q=$("fBus").value.trim().toLowerCase();
     const base=rows.filter(r=>RUB===null||r.obj===RUB);
-    const dr=LA.agrupar(base,r=>r.ceco+"\u0001"+r.cta).filter(g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5).sort((a,b)=>dif(b.v)-dif(a.v));
+    const dr=LA.agrupar(base,r=>r.ceco+"\u0001"+r.cta).filter(vivo).filter(g=>blank||(g.ref.ceco&&g.ref.rub));
+    const vD=(g,c)=>c==="ceco"?g.ref.ceco:c==="cta"?g.ref.cta:c==="den"?g.ref.den:c==="rub"?g.ref.rub:c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
+    ordenar(dr,ORD.det,vD);
     MATS=itemsPorCuenta();
     $("detRub").textContent=RUB!==null?"· "+(RUB||"(blank)"):"";
-    let d=`<thead><tr><th class="t">Centro de coste</th><th class="t">Clase de coste</th><th class="t">Denom.clase de coste</th><th class="t">Rubro Libro Azul</th><th class="t">Coordinador/Jefe</th><th>Real</th><th>Flexible</th><th>R - F</th><th class="t">Comentario detalle</th></tr></thead><tbody>`;let n=0;
+    const extra=MASCOL?`${th("Clase de coste","cta","det","t")}${th("Denom.clase de coste","den","det","t")}${th("Rubro Libro Azul","rub","det","t")}`:"";
+    const nc=MASCOL?9:6;
+    let d=`<thead><tr>${th("Centro de coste","ceco","det","t")}${extra}${th("Real","real","det")}${th("Flexible","flex","det")}${th("Diferencia","dif","det")}<th>Estado</th><th class="t">Comentario</th></tr></thead><tbody>`;let n=0;
     dr.forEach(g=>{const r=g.ref,x=dif(g.v),k=kD(r.ceco,r.cta),c=COM.get(k);
       if(pend&&!(x>0.5&&!c?.Comentario))return;
-      if(q&&!(r.ceco+" "+r.cta+" "+r.den+" "+(c?.Comentario||"")+" "+(MATS.get(r.ceco+"\u0001"+r.cta)||[]).map(m=>m.cod+" "+m.desc+" "+m.prov).join(" ")).toLowerCase().includes(q))return;
+      if(q&&!(r.ceco+" "+r.cta+" "+r.den+" "+r.rub+" "+(c?.Comentario||"")+" "+(MATS.get(r.ceco+"\u0001"+r.cta)||[]).map(m=>m.cod+" "+m.desc+" "+m.prov).join(" ")).toLowerCase().includes(q))return;
       if(++n>1500)return;
       const kk=r.ceco+"\u0001"+r.cta,mats=MATS.get(kk)||[],abierto=ABIERTOS.has(kk);
-      d+=`<tr class="${mats.length?"clk2":""}" data-kk="${esc(kk)}"><td class="t">${mats.length?`<span class="tog">${abierto?"▾":"▸"}</span>`:""}${esc(r.ceco)}</td><td class="t">${esc(r.cta)}</td><td class="t">${esc(r.den)}</td><td class="t">${esc(r.rub)}</td><td class="t">${esc(r.coord)}</td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(x)}">${money(x)}</td>${celda(k,x,{nivel:"Detalle",rub:r.rub,ceco:r.ceco,cta:r.cta,den:r.den,coord:r.coord,real:g.v[iR()],flex:g.v[iF()],d:x})}</tr>`;
-      if(abierto&&mats.length){const hayF=mats.some(m=>Math.abs(m.flex)>0.5);
-        d+=`<tr class="mh"><td></td><td class="t">${mats[0].tipo}</td><td class="t" colspan="2">Descripción</td><td class="t">Denominación</td><td>Real</td><td>${hayF?"Flexible":""}</td><td>${hayF?"R - F":""}</td><td></td></tr>`;
-        mats.forEach(m=>{const y=m.real-m.flex;d+=`<tr class="mr"><td></td><td class="t">${esc(m.cod)}</td><td class="t" colspan="2">${esc(m.desc)}</td><td class="t">${esc(m.prov)}</td><td>${money(m.real)}</td><td>${hayF?money(m.flex):""}</td><td class="${hayF?cls(y):""}">${hayF?money(y):""}</td><td></td></tr>`})}
+      const ex=MASCOL?`<td class="t">${esc(r.cta)}</td><td class="t">${esc(r.den)}</td><td class="t">${esc(r.rub)}</td>`:"";
+      d+=`<tr class="${mats.length?"clk2":""}" data-kk="${esc(kk)}" title="${esc(r.cta+" · "+r.den+" · "+r.rub)}"><td class="t">${mats.length?`<span class="tog">${abierto?"▾":"▸"}</span>`:""}${esc(r.ceco)}${MASCOL?"":`<div style="font-size:11px;color:var(--gray)">${esc(r.cta)} · ${esc(r.den)}</div>`}</td>${ex}<td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(x)}">${money(x)}</td><td>${x>0.5?'<span class="tag r">Sobregiro</span>':(x<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,x,{nivel:"Detalle",rub:r.rub,ceco:r.ceco,cta:r.cta,den:r.den,coord:r.coord,real:g.v[iR()],flex:g.v[iF()],d:x})}</tr>`;
+      if(abierto&&mats.length){const hayF=mats.some(m=>Math.abs(m.flex)>0.5),sp=MASCOL?3:0;
+        d+=`<tr class="mh"><td class="t">Código SAP</td><td class="t" colspan="${1+sp}">Descripción material</td><td>Real</td><td>${hayF?"Flexible":""}</td><td class="t" colspan="2">Proveedor / Denominación</td></tr>`;
+        mats.forEach(m=>{d+=`<tr class="mr"><td class="t">${esc(m.cod)}</td><td class="t" colspan="${1+sp}">${esc(m.desc)}</td><td>${money(m.real)}</td><td>${hayF?money(m.flex):""}</td><td class="t" colspan="2">${esc(m.prov)}</td></tr>`})}
     });
-    if(!n)d+=`<tr><td class="empty" colspan="9">Sin filas para estos filtros.</td></tr>`;
-    if(n>1500)d+=`<tr><td class="t" colspan="9" style="color:var(--gray)">Mostrando 1,500 de ${n}. Usa los filtros o el buscador.</td></tr>`;
+    if(!n)d+=`<tr><td class="empty" colspan="${nc}">Sin filas para estos filtros.</td></tr>`;
+    if(n>1500)d+=`<tr><td class="t" colspan="${nc}" style="color:var(--gray)">Mostrando 1,500 de ${n}. Usa los filtros o el buscador.</td></tr>`;
     $("tDet").innerHTML=d+"</tbody>";
+    $("bCols").textContent=MASCOL?"− Menos columnas":"+ Más columnas";
   }
 
   /* ---- eventos ---- */
   document.addEventListener("click",e=>{
+    const hs=e.target.closest("th.srt");if(hs){const o=ORD[hs.dataset.s],c=hs.dataset.c;if(o.c===c)o.dir=-o.dir;else{o.c=c;o.dir=(c==="real"||c==="flex"||c==="dif")?-1:1}pintar();return}
     const b=e.target.closest(".cm button");if(b){e.stopPropagation();abrir(b.dataset.k,JSON.parse(b.dataset.c));return}
     const t2=e.target.closest("tr.clk2");if(t2){const kk=t2.dataset.kk;ABIERTOS.has(kk)?ABIERTOS.delete(kk):ABIERTOS.add(kk);pintar();return}
     const tr=e.target.closest("tr.clk");if(tr){RUB=RUB===tr.dataset.r?null:tr.dataset.r;pintar();if(RUB!==null)$("secDet").scrollIntoView({behavior:"smooth"})}
@@ -177,10 +196,10 @@
   function cfg(){$("cNom").value=store.get("nom");$("cTok").value=store.get("tok");const R=LA.repo();$("cRepo").value=R?R.o+"/"+R.r:"";$("cRepo").disabled=location.hostname.endsWith(".github.io");$("drw").classList.add("on")}
   $("bCfg").onclick=cfg;$("cX").onclick=()=>$("drw").classList.remove("on");
   $("cOk").onclick=async()=>{store.set("nom",$("cNom").value.trim());store.set("tok",$("cTok").value.trim());if(!$("cRepo").disabled)store.set("repo",$("cRepo").value.trim());$("drw").classList.remove("on");LA.toast("Guardado");await leerComentarios();pintar()};
-  $("fPend").onchange=pintar;$("fBus").oninput=pintar;$("clr").onclick=e=>{e.preventDefault();RUB=null;pintar()};
+  $("fPend").onchange=pintar;$("fBlank").onchange=pintar;$("bCols").onclick=()=>{MASCOL=!MASCOL;pintar()};$("fBus").oninput=pintar;$("clr").onclick=e=>{e.preventDefault();RUB=null;pintar()};
   $("bCsv").onclick=()=>{const csv="﻿"+Papa.unparse({fields:CAMPOS,data:[...COM.values()].map(r=>CAMPOS.map(f=>r[f]??""))});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="comentarios.csv";a.click()};
 
-  function armar(){F=LA.crearFiltros("fSeg",["per","coord","rub"],pintar,{defaults:null});const c=store.get("coord");}
+  function armar(){F=LA.crearFiltros("fSeg",["per","coord","rub"],pintar,{defaults:{"Período":LA.perConReal()}});const c=store.get("coord");}
   armar();await Promise.all([leerComentarios(),cargarDetalle(),cargarCat()]);pintar();
   setInterval(async()=>{await leerComentarios();pintar()},180000); // comentarios de otros, cada 3 min
   LA.vigilar(async()=>{armar();await Promise.all([cargarDetalle(),cargarCat()]);pintar()});
