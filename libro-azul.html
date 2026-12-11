@@ -68,7 +68,7 @@
   const sumar=(gs)=>gs.reduce((a,g)=>{g.v.forEach((x,i)=>a[i]+=x);return a},new Array(M().length).fill(0));
 
   function armar(){
-    F1=LA.crearFiltros("fPrin",["cta","cat","ceco","coord","per"],pintar,{defaults:LA.FILTROS.principal});
+    const DP=Object.assign({"Período":LA.perConReal()},LA.FILTROS.principal||{});F1=LA.crearFiltros("fPrin",["cta","cat","ceco","coord","per"],pintar,{defaults:DP});
     F2=LA.crearFiltros("fRub",["cta","per"],pintar,{defaults:LA.FILTROS.real_por_rubro});
     F3=LA.crearFiltros("fAct",["rub","cta","per"],pintar,{defaults:LA.FILTROS.servicios_internos});
   }
@@ -108,7 +108,7 @@
     $("tAct").innerHTML=h3+"</tbody>";
   }
   armar();pintar();
-  $("bDef").onclick=()=>{F1.aplicar(LA.FILTROS.principal);F2.aplicar(LA.FILTROS.real_por_rubro);F3.aplicar(LA.FILTROS.servicios_internos);pintar()};
+  $("bDef").onclick=()=>{F1.aplicar(Object.assign({"Período":LA.perConReal()},LA.FILTROS.principal||{}));F2.aplicar(LA.FILTROS.real_por_rubro);F3.aplicar(LA.FILTROS.servicios_internos);pintar()};
   $("bTodo").onclick=()=>{F1.limpiar();pintar()};
   LA.vigilar(()=>{armar();pintar()});
 })();
