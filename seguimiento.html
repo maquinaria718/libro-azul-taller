@@ -25,7 +25,7 @@
 </header>
 <div class="filters">
   <div id="fSeg" style="display:contents"></div>
-  <div class="fbtns"><button class="btn g sm" id="bDef" title="Los mismos filtros del Libro Azul del Excel">Filtros del Excel</button><button class="btn g sm" id="bTodo">Quitar filtros</button><button class="btn n sm" id="bCfg">Mi usuario</button></div>
+  <div class="fbtns"><button class="btn n sm" id="bFull" type="button" onclick="pantalla()">Pantalla completa</button><button class="btn g sm" id="bDef" title="Los mismos filtros del Libro Azul del Excel">Filtros del Excel</button><button class="btn g sm" id="bTodo">Quitar filtros</button><button class="btn n sm" id="bCfg">Mi usuario</button></div>
 </div>
 <main>
   <div class="kpis" id="kpis"></div>
@@ -71,7 +71,7 @@
     const pers=new Set(F.sel("per")),m=new Map();
     for(const r of DET){if(!pers.has(r.per)||!pares.has(r.ceco+"\u0001"+r.cta))continue;
       let cod=r.mat,de=r.dmat;
-      if(!cod&&!de)de=r.ped||r.prov||r.cab||"(sin material)";
+      if(!cod&&!de)continue; // solo materiales
       const ki=cod+"\u0001"+de;
       if(!m.has(r.ceco))m.set(r.ceco,new Map());const g=m.get(r.ceco);
       if(!g.has(ki))g.set(ki,{cod,desc:de,cant:0,real:0,flex:0});
@@ -199,5 +199,6 @@
   LA.vigilar(async()=>{armar();await Promise.all([cargarDetalle(),cargarCat()]);pintar()});
 })();
 </script>
+<script>function pantalla(){const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen()}document.addEventListener("fullscreenchange",()=>{const b=document.getElementById("bFull");if(b)b.textContent=document.fullscreenElement?"Salir de pantalla completa":"Pantalla completa"});</script>
 </body>
 </html>
