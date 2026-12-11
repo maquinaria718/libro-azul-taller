@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seguimiento · Libro Azul Taller 26-27</title>
-<style>th.srt{cursor:pointer;user-select:none}th.srt:hover{color:var(--orange)}.tbl tr.clk2{cursor:pointer}.tbl tr.clk2:hover td{background:#FFF8F3}.tog{display:inline-block;width:16px;color:var(--orange);font-weight:900}.tbl tr.mh td{background:#F4F6F7;color:var(--gray);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:6px 12px}.tbl tr.mr td{font-size:13px;background:#FCFCFC;padding:6px 12px}.tbl tr.cat td{font-weight:700;background:#EEF1F4}</style>
+<style>body .filters{position:static}.fbtns{display:flex;gap:6px;margin-left:auto;align-self:flex-end}main .kpis{grid-template-columns:repeat(4,1fr)}th.srt{cursor:pointer;user-select:none}th.srt:hover{color:var(--orange)}.tbl tr.clk2{cursor:pointer}.tbl tr.clk2:hover td{background:#FFF8F3}.tog{display:inline-block;width:16px;color:var(--orange);font-weight:900}.tbl tr.mh td{background:#F4F6F7;color:var(--gray);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:6px 12px}.tbl tr.mr td{font-size:13px;background:#FCFCFC;padding:6px 12px}.tbl tr.cat td{font-weight:700;background:#EEF1F4}</style>
 <link rel="icon" href="assets/logo-blanco.png">
 <link rel="stylesheet" href="assets/app.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -25,11 +25,7 @@
 </header>
 <div class="filters">
   <div id="fSeg" style="display:contents"></div>
-  <label class="chk"><input type="checkbox" id="fPend"> Solo sobregiros sin comentario</label>
-  <label class="chk"><input type="checkbox" id="fBlank"> Mostrar (blank)</label>
-  <div class="sp"></div>
-  <button class="btn g" id="bCsv">Descargar comentarios</button>
-  <button class="btn n" id="bCfg">Mi usuario</button>
+  <div class="fbtns"><button class="btn g sm" id="bDef" title="Los mismos filtros del Libro Azul del Excel">Filtros del Excel</button><button class="btn g sm" id="bTodo">Quitar filtros</button><button class="btn n sm" id="bCfg">Mi usuario</button></div>
 </div>
 <main>
   <div class="kpis" id="kpis"></div>
@@ -39,7 +35,7 @@
   </section>
   <section class="card" id="secDet">
     <h2><span class="chev">»</span>Detalle <span id="detRub" style="color:var(--orange)"></span></h2>
-    <p class="hint"><a href="#" id="clr">Ver todas las categorías</a> · <button class="btn g sm" id="bCols" type="button">+ Expandir todo</button> · Clic en ▸ para ver los materiales de cada Categoría (un comentario por material) · <input type="search" id="fBus" placeholder="Buscar" style="height:30px;width:340px;padding:0 10px;border:1px solid var(--line);border-radius:4px"></p>
+    <p class="hint"><button class="btn g sm" id="bCols" type="button">+ Expandir todo</button> · Clic en ▸ para ver los materiales de cada Categoría (un comentario por material) · <input type="search" id="fBus" placeholder="Buscar" style="height:30px;width:340px;padding:0 10px;border:1px solid var(--line);border-radius:4px"></p>
     <div class="wrap tall"><table class="tbl" id="tDet"></table></div>
   </section>
 </main>
@@ -111,7 +107,7 @@
   function th(t,key,cual,cls){const o=ORD[cual],a=o.c===key?(o.dir<0?" ▼":" ▲"):"";return `<th class="srt ${cls||""}" data-s="${cual}" data-c="${key}">${t}${a}</th>`}
   let TODO=false;
   function pintar(){
-    const fx=fijos(),rows=LA.BASE.filter(r=>F.pasa(r)&&fx(r)),pend=$("fPend").checked,blank=$("fBlank").checked;
+    const rows=LA.BASE.filter(r=>F.pasa(r)),pend=false,blank=false;
     const vivo=g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5;
     const genT=LA.agrupar(rows,r=>r.ceco).filter(vivo);
     const gen=genT.filter(g=>blank||g.ref.ceco);
@@ -125,8 +121,7 @@
     $("kpis").innerHTML=[
       ["Real",money(tot.r),"",""],["Flexible",money(tot.f),"",""],
       ["Diferencia",`<span class="${cls(tot.d)}">${money(tot.d)}</span>`,`Sobregiros <span class="pos">${money(sobre)}</span> · Ahorros <span class="neg">${money(ahorro)}</span>`,"o"],
-      ["Sobregiros",`${sg.length} <small style="font-size:14px">categorías</small>`,`${sm.length} materiales`,"o"],
-      ["Comentados",`${cg+cm} / ${sg.length+sm.length}`,`Pendientes: ${(sg.length-cg)+(sm.length-cm)}`,""]
+      ["Sobregiros",`${sg.length} <small style="font-size:14px">categorías</small>`,`${sm.length} materiales`,"o"]
     ].map(([l,v,s,c])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
     // general (Categoría = Centro de coste de R-O-F)
     const vG=(g,c)=>c==="cat"?(g.ref.ceco||""):c==="desc"?desc(g.ref.ceco):c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
@@ -195,10 +190,10 @@
   function cfg(){$("cNom").value=store.get("nom");$("cTok").value=store.get("tok");const R=LA.repo();$("cRepo").value=R?R.o+"/"+R.r:"";$("cRepo").disabled=location.hostname.endsWith(".github.io");$("drw").classList.add("on")}
   $("bCfg").onclick=cfg;$("cX").onclick=()=>$("drw").classList.remove("on");
   $("cOk").onclick=async()=>{store.set("nom",$("cNom").value.trim());store.set("tok",$("cTok").value.trim());if(!$("cRepo").disabled)store.set("repo",$("cRepo").value.trim());$("drw").classList.remove("on");LA.toast("Guardado");await leerComentarios();pintar()};
-  $("fPend").onchange=pintar;$("fBlank").onchange=pintar;$("bCols").onclick=()=>{TODO=!TODO;if(!TODO)ABIERTOS.clear();pintar()};$("fBus").oninput=pintar;$("clr").onclick=e=>{e.preventDefault();RUB=null;pintar()};
-  $("bCsv").onclick=()=>{const csv="﻿"+Papa.unparse({fields:CAMPOS,data:[...COM.values()].map(r=>CAMPOS.map(f=>r[f]??""))});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="comentarios.csv";a.click()};
+  $("bDef").onclick=()=>{F.aplicar(DEF());pintar()};$("bTodo").onclick=()=>{F.limpiar();pintar()};$("bCols").onclick=()=>{TODO=!TODO;if(!TODO)ABIERTOS.clear();pintar()};$("fBus").oninput=pintar;
 
-  function armar(){F=LA.crearFiltros("fSeg",["per","coord","rub"],pintar,{defaults:{"Período":LA.perConReal()}});const c=store.get("coord");}
+  const DEF=()=>Object.assign({"Período":LA.perConReal()},LA.FILTROS.principal||{});
+  function armar(){F=LA.crearFiltros("fSeg",["cta","cat","ceco","coord","per","rub"],pintar,{defaults:DEF()})}
   armar();await Promise.all([leerComentarios(),cargarDetalle(),cargarCat()]);pintar();
   setInterval(async()=>{await leerComentarios();pintar()},180000); // comentarios de otros, cada 3 min
   LA.vigilar(async()=>{armar();await Promise.all([cargarDetalle(),cargarCat()]);pintar()});
