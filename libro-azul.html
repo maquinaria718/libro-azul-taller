@@ -18,6 +18,18 @@
 .mini .pop{top:56px}
 .side .tbl{font-size:13px}
 </style>
+<style>
+.filters{position:static}
+.fbtns{display:flex;gap:6px;margin-left:auto;align-self:flex-end}
+#tPrin .fx1,#tPrin .fx2{position:sticky;z-index:1;box-sizing:border-box;background:#fff}
+#tPrin .fx1{left:0;width:150px;min-width:150px;max-width:150px}
+#tPrin .fx2{left:150px;width:290px;min-width:290px;box-shadow:inset -1px 0 0 var(--line)}
+#tPrin th.fx1,#tPrin th.fx2{z-index:3;background:var(--navy)}
+#tPrin tr.sub td.fx1{background:#EEF1F3}
+#tPrin tr.gt td.fx1{background:var(--navy)}
+#tPrin tr.xtra td.fx1,#tPrin tr.xtra td.fx2{background:var(--orange-soft)}
+#tPrin td.fx1[colspan]{width:440px;min-width:440px;max-width:440px}
+</style>
 </head>
 <body>
 <nav class="nav">
@@ -34,9 +46,7 @@
 </header>
 <div class="filters">
   <div id="fPrin" style="display:contents"></div>
-  <div class="sp"></div>
-  <button class="btn g" id="bDef" title="Vuelve a los filtros que tiene el Libro Azul en el Excel">Filtros del Excel</button>
-  <button class="btn g" id="bTodo">Quitar filtros</button>
+  <div class="fbtns"><button class="btn g sm" id="bDef" title="Vuelve a los filtros que tiene el Libro Azul en el Excel">Filtros del Excel</button><button class="btn g sm" id="bTodo">Quitar filtros</button></div>
 </div>
 <main>
   <div>
@@ -44,23 +54,13 @@
       <div class="wrap"><table class="tbl" id="tPrin"></table></div>
       <div class="legend"><span><i style="background:var(--red)"></i>Sobregiro</span><span><i style="background:var(--green)"></i>Ahorro</span></div>
     </section>
-    <div class="side" style="display:grid;grid-template-columns:1fr 1.4fr;gap:22px;align-items:start">
-      <section class="card">
-        <div class="mini" id="fRub"></div>
-        <div class="wrap"><table class="tbl" id="tRub"></table></div>
-      </section>
-      <section class="card">
-        <div class="mini" id="fAct"></div>
-        <div class="wrap"><table class="tbl" id="tAct"></table></div>
-      </section>
-    </div>
   </div>
 </main>
 <div class="toast" id="toast"></div>
 <script>
 (async function(){
   const {$,esc,money,cls}=LA;
-  let F1,F2,F3;
+  let F1;
   try{await LA.cargar()}catch(e){$("tPrin").innerHTML=`<tr><td class="empty">No pude leer los datos: ${esc(e.message)}</td></tr>`;return}
   const M=()=>LA.MEDIDAS;
   const colorear=c=>c==="R - F"||c==="R - O";
@@ -69,46 +69,27 @@
 
   function armar(){
     const DP=Object.assign({"Período":LA.perConReal()},LA.FILTROS.principal||{});F1=LA.crearFiltros("fPrin",["cta","cat","ceco","coord","per"],pintar,{defaults:DP});
-    F2=LA.crearFiltros("fRub",["cta","per"],pintar,{defaults:LA.FILTROS.real_por_rubro});
-    F3=LA.crearFiltros("fAct",["rub","cta","per"],pintar,{defaults:LA.FILTROS.servicios_internos});
   }
   function pintar(){
     /* ---- tabla principal: Clasificacion Costo / Rubro Libro Azul ---- */
     const rows=LA.BASE.filter(F1.pasa);
     const grupos=LA.agrupar(rows,r=>r.clas+"\u0001"+r.rub).sort((a,b)=>a.k.localeCompare(b.k,"es"));
-    let h=`<thead><tr><th class="t">Clasificacion Costo</th><th class="t">Rubro Libro Azul</th>${M().map(([,t])=>`<th>${esc(t)}</th>`).join("")}</tr></thead><tbody>`;
+    let h=`<thead><tr><th class="t fx1">Clasificacion Costo</th><th class="t fx2">Rubro Libro Azul</th>${M().map(([,t])=>`<th>${esc(t)}</th>`).join("")}</tr></thead><tbody>`;
     const porClas=new Map();grupos.forEach(g=>{const c=g.ref.clas;if(!porClas.has(c))porClas.set(c,[]);porClas.get(c).push(g)});
     if(!grupos.length)h+=`<tr><td class="empty" colspan="${2+M().length}">Sin datos para estos filtros.</td></tr>`;
     for(const [c,gs] of porClas){
-      gs.forEach(g=>h+=`<tr><td class="t c1">${esc(c)}</td><td class="t">${esc(g.ref.rub)}</td>${celdas(g.v)}</tr>`);
-      h+=`<tr class="sub"><td class="t" colspan="2">${esc(c)} Total</td>${celdas(sumar(gs))}</tr>`;
+      gs.forEach(g=>h+=`<tr><td class="t c1 fx1">${esc(c)}</td><td class="t fx2">${esc(g.ref.rub)}</td>${celdas(g.v)}</tr>`);
+      h+=`<tr class="sub"><td class="t fx1" colspan="2">${esc(c)} Total</td>${celdas(sumar(gs))}</tr>`;
     }
-    if(grupos.length)h+=`<tr class="gt"><td class="t" colspan="2">Grand Total</td>${celdas(sumar(grupos))}</tr>`;
+    if(grupos.length)h+=`<tr class="gt"><td class="t fx1" colspan="2">Grand Total</td>${celdas(sumar(grupos))}</tr>`;
     // MATERIALES + SERV. REPARACIÓN (misma suma que el Excel: 03 + 09)
     const mat=grupos.filter(g=>/^03\.|^09\./.test(g.ref.rub));
-    if(mat.length)h+=`<tr><td colspan="${2+M().length}" style="border:0;padding:6px"></td></tr><tr class="xtra"><td class="t"></td><td class="t">MATERIALES + SERV. REPARACIÓN</td>${celdas(sumar(mat))}</tr>`;
+    if(mat.length)h+=`<tr><td colspan="${2+M().length}" style="border:0;padding:6px"></td></tr><tr class="xtra"><td class="t fx1"></td><td class="t fx2">MATERIALES + SERV. REPARACIÓN</td>${celdas(sumar(mat))}</tr>`;
     $("tPrin").innerHTML=h+"</tbody>";
 
-    /* ---- Rubro Libro Azul / Real ---- */
-    const iR=LA.idx("Val/Mon.so.CO");
-    const g2=LA.agrupar(LA.BASE.filter(F2.pasa),r=>r.rub).sort((a,b)=>a.k.localeCompare(b.k,"es"));
-    let h2=`<thead><tr><th class="t">Rubro Libro Azul</th><th>Real</th></tr></thead><tbody>`;
-    g2.forEach(g=>h2+=`<tr><td class="t">${esc(g.k||"(blank)")}</td><td>${money(g.v[iR])}</td></tr>`);
-    h2+=`<tr class="gt"><td class="t">Grand Total</td><td>${money(sumar(g2)[iR])}</td></tr></tbody>`;
-    $("tRub").innerHTML=h2;
-
-    /* ---- Clasificacion Costo / Actividad S4 ---- */
-    const cols3=[["Val/Mon.so.CO","Real"],["Flexible $","Flexible"],["R - F","R - F"],["Plan Original USD","Original"],["R - O","R - O"]].filter(([c])=>LA.idx(c)>=0);
-    const g3=LA.agrupar(LA.BASE.filter(F3.pasa),r=>r.clas+"\u0001"+r.act).sort((a,b)=>a.k.localeCompare(b.k,"es"));
-    const c3=v=>cols3.map(([c])=>{const x=v[LA.idx(c)];return `<td class="${colorear(c)?cls(x):""}">${money(x)}</td>`}).join("");
-    let h3=`<thead><tr><th class="t">Clasificacion Costo</th><th class="t">Actividad S4</th>${cols3.map(([,t])=>`<th>${t}</th>`).join("")}</tr></thead><tbody>`;
-    g3.forEach(g=>h3+=`<tr><td class="t c1">${esc(g.ref.clas)}</td><td class="t">${esc(g.ref.act||"(blank)")}</td>${c3(g.v)}</tr>`);
-    if(!g3.length)h3+=`<tr><td class="empty" colspan="${2+cols3.length}">Sin datos para estos filtros.</td></tr>`;
-    else h3+=`<tr class="gt"><td class="t" colspan="2">Grand Total</td>${c3(sumar(g3))}</tr>`;
-    $("tAct").innerHTML=h3+"</tbody>";
   }
   armar();pintar();
-  $("bDef").onclick=()=>{F1.aplicar(Object.assign({"Período":LA.perConReal()},LA.FILTROS.principal||{}));F2.aplicar(LA.FILTROS.real_por_rubro);F3.aplicar(LA.FILTROS.servicios_internos);pintar()};
+  $("bDef").onclick=()=>{F1.aplicar(Object.assign({"Período":LA.perConReal()},LA.FILTROS.principal||{}));pintar()};
   $("bTodo").onclick=()=>{F1.limpiar();pintar()};
   LA.vigilar(()=>{armar();pintar()});
 })();
