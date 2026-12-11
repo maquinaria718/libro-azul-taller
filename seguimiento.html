@@ -64,6 +64,25 @@
   const {$,esc,money,cls,store}=LA;
   const CAMPOS=["Clave","Nivel","Período","Coordinador/Jefe","Rubro Libro Azul","Centro de coste","Clase de coste","Denom.clase de coste","Real","Flexible","R - F","Comentario","Autor","Fecha"];
   let F,COM=new Map(),RUB=null,EDIT=null,MATS=new Map(),ABIERTOS=new Set();
+  /* ---- detalle de "qué es" (data/detalle.csv: material, texto de pedido, proveedor) ---- */
+  let DET=[];
+  async function cargarDetalle(){try{DET=LA.parseCsv(await LA.txt("data/detalle.csv")).map(r=>({per:String(parseInt(r["Período"],10)),ceco:(r["Centro de coste"]||"").trim(),cta:(r["Clase de coste"]||"").trim(),mat:(r["Material"]||"").trim(),dmat:(r["Descripción material"]||"").trim(),ped:(r["Texto de pedido"]||"").trim(),prov:(r["Denominación"]||"").trim(),cab:(r["Texto cab.documento"]||"").trim(),real:+r["Real"]||0,flex:+r["Flexible"]||0}))}catch(e){DET=[]}}
+  function itemsPorCuenta(){
+    const pers=new Set(F.sel("per")),m=new Map();
+    for(const r of DET){if(!pers.has(r.per))continue;
+      let tipo,cod,desc;
+      if(r.mat||r.dmat){tipo="Material";cod=r.mat;desc=r.dmat}
+      else if(r.ped){tipo="Texto de pedido";cod="";desc=r.ped}
+      else if(r.prov){tipo="Denominación";cod="";desc=r.prov}
+      else if(r.cab){tipo="Texto cab.documento";cod="";desc=r.cab}
+      else continue;
+      const kk=r.ceco+"\u0001"+r.cta,ki=tipo+"\u0001"+cod+"\u0001"+desc+"\u0001"+r.prov;
+      if(!m.has(kk))m.set(kk,new Map());const g=m.get(kk);
+      if(!g.has(ki))g.set(ki,{tipo,cod,desc,prov:tipo==="Denominación"?"":r.prov,real:0,flex:0});
+      const o=g.get(ki);o.real+=r.real;o.flex+=r.flex;}
+    const out=new Map();for(const [k,g] of m){out.set(k,[...g.values()].filter(o=>Math.abs(o.real)>0.5||Math.abs(o.flex)>0.5).sort((a,b)=>b.real-a.real))}
+    return out;
+  }
   try{await LA.cargar()}catch(e){$("tGen").innerHTML=`<tr><td class="empty">No pude leer los datos: ${esc(e.message)}</td></tr>`;return}
   const iR=()=>LA.idx("Val/Mon.so.CO"),iF=()=>LA.idx("Flexible $"),iD=()=>LA.idx("R - F");
   const dif=v=>iD()>=0?v[iD()]:v[iR()]-v[iF()];
@@ -107,17 +126,18 @@
     const q=$("fBus").value.trim().toLowerCase();
     const base=rows.filter(r=>!RUB||r.rub===RUB);
     const dr=LA.agrupar(base,r=>r.ceco+"\u0001"+r.cta).sort((a,b)=>dif(b.v)-dif(a.v));
-    MATS=new Map();LA.agrupar(base,r=>r.ceco+"\u0001"+r.cta+"\u0001"+r.mat+"\u0001"+r.dmat).forEach(m=>{const kk=m.ref.ceco+"\u0001"+m.ref.cta;if(!MATS.has(kk))MATS.set(kk,[]);MATS.get(kk).push(m)});
+    MATS=itemsPorCuenta();
     $("detRub").textContent=RUB?"· "+RUB:"";
     let d=`<thead><tr><th class="t">Centro de coste</th><th class="t">Clase de coste</th><th class="t">Denom.clase de coste</th><th class="t">Rubro Libro Azul</th><th class="t">Coordinador/Jefe</th><th>Real</th><th>Flexible</th><th>R - F</th><th class="t">Comentario detalle</th></tr></thead><tbody>`;let n=0;
     dr.forEach(g=>{const r=g.ref,x=dif(g.v),k=kD(r.ceco,r.cta),c=COM.get(k);
       if(pend&&!(x>0.5&&!c?.Comentario))return;
-      if(q&&!(r.ceco+" "+r.cta+" "+r.den+" "+(c?.Comentario||"")+" "+(MATS.get(r.ceco+"\u0001"+r.cta)||[]).map(m=>m.ref.mat+" "+m.ref.dmat).join(" ")).toLowerCase().includes(q))return;
+      if(q&&!(r.ceco+" "+r.cta+" "+r.den+" "+(c?.Comentario||"")+" "+(MATS.get(r.ceco+"\u0001"+r.cta)||[]).map(m=>m.cod+" "+m.desc+" "+m.prov).join(" ")).toLowerCase().includes(q))return;
       if(++n>1500)return;
-      const kk=r.ceco+"\u0001"+r.cta,mats=(MATS.get(kk)||[]).filter(m=>m.ref.mat!==""||m.ref.dmat!==""),abierto=ABIERTOS.has(kk);
+      const kk=r.ceco+"\u0001"+r.cta,mats=MATS.get(kk)||[],abierto=ABIERTOS.has(kk);
       d+=`<tr class="${mats.length?"clk2":""}" data-kk="${esc(kk)}"><td class="t">${mats.length?`<span class="tog">${abierto?"▾":"▸"}</span>`:""}${esc(r.ceco)}</td><td class="t">${esc(r.cta)}</td><td class="t">${esc(r.den)}</td><td class="t">${esc(r.rub)}</td><td class="t">${esc(r.coord)}</td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(x)}">${money(x)}</td>${celda(k,x,{nivel:"Detalle",rub:r.rub,ceco:r.ceco,cta:r.cta,den:r.den,coord:r.coord,real:g.v[iR()],flex:g.v[iF()],d:x})}</tr>`;
-      if(abierto&&mats.length){d+=`<tr class="mh"><td></td><td class="t">Material</td><td class="t" colspan="3">Descripción material</td><td>Real</td><td>Flexible</td><td>R - F</td><td></td></tr>`;
-        mats.sort((a,b)=>b.v[iR()]-a.v[iR()]).forEach(m=>{const y=dif(m.v);d+=`<tr class="mr"><td></td><td class="t">${esc(m.ref.mat||"(en blanco)")}</td><td class="t" colspan="3">${esc(m.ref.dmat)}</td><td>${money(m.v[iR()])}</td><td>${money(m.v[iF()])}</td><td class="${cls(y)}">${money(y)}</td><td></td></tr>`})}
+      if(abierto&&mats.length){const hayF=mats.some(m=>Math.abs(m.flex)>0.5);
+        d+=`<tr class="mh"><td></td><td class="t">${mats[0].tipo}</td><td class="t" colspan="2">Descripción</td><td class="t">Denominación</td><td>Real</td><td>${hayF?"Flexible":""}</td><td>${hayF?"R - F":""}</td><td></td></tr>`;
+        mats.forEach(m=>{const y=m.real-m.flex;d+=`<tr class="mr"><td></td><td class="t">${esc(m.cod)}</td><td class="t" colspan="2">${esc(m.desc)}</td><td class="t">${esc(m.prov)}</td><td>${money(m.real)}</td><td>${hayF?money(m.flex):""}</td><td class="${hayF?cls(y):""}">${hayF?money(y):""}</td><td></td></tr>`})}
     });
     if(!n)d+=`<tr><td class="empty" colspan="9">Sin filas para estos filtros.</td></tr>`;
     if(n>1500)d+=`<tr><td class="t" colspan="9" style="color:var(--gray)">Mostrando 1,500 de ${n}. Usa los filtros o el buscador.</td></tr>`;
@@ -159,9 +179,9 @@
   $("bCsv").onclick=()=>{const csv="﻿"+Papa.unparse({fields:CAMPOS,data:[...COM.values()].map(r=>CAMPOS.map(f=>r[f]??""))});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="comentarios.csv";a.click()};
 
   function armar(){F=LA.crearFiltros("fSeg",["per","coord","cat","ceco","cta","rub"],pintar,{defaults:null});const c=store.get("coord");}
-  armar();await leerComentarios();pintar();
+  armar();await Promise.all([leerComentarios(),cargarDetalle()]);pintar();
   setInterval(async()=>{await leerComentarios();pintar()},180000); // comentarios de otros, cada 3 min
-  LA.vigilar(()=>{armar();pintar()});
+  LA.vigilar(async()=>{armar();await cargarDetalle();pintar()});
 })();
 </script>
 </body>

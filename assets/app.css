@@ -68,7 +68,7 @@ a{color:inherit}
 .chk input{accent-color:var(--orange);width:16px;height:16px}
 
 /* ---------- contenido ---------- */
-main{padding:24px 36px 50px}
+main{padding:24px 36px 50px;max-width:100%;overflow-x:hidden}
 .card{background:#fff;border-radius:6px;padding:20px 22px;margin-bottom:22px;box-shadow:0 1px 2px rgba(23,41,53,.04)}
 .card h2{margin:0 0 4px;font-size:18px;font-weight:900;text-transform:uppercase;letter-spacing:.3px}
 .card .hint{margin:0 0 14px;font-size:13px;color:var(--gray)}
@@ -99,7 +99,7 @@ main{padding:24px 36px 50px}
 .pos{color:var(--red);font-weight:700}
 .neg{color:var(--green);font-weight:700}
 .hist{color:var(--gray)}
-.wrap{overflow:auto;border-radius:4px}
+.wrap{overflow:auto;border-radius:4px;max-width:100%}
 .wrap.tall{max-height:640px}
 .tag{display:inline-block;font-size:11px;font-weight:900;padding:3px 9px;border-radius:12px;letter-spacing:.3px}
 .tag.r{background:var(--red-bg);color:var(--red)}
