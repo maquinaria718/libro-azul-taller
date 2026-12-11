@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguimiento · Libro Azul Taller 26-27</title>
+<style>.tbl tr.clk2{cursor:pointer}.tbl tr.clk2:hover td{background:#FFF8F3}.tog{display:inline-block;width:16px;color:var(--orange);font-weight:900}.tbl tr.mh td{background:#F4F6F7;color:var(--gray);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:6px 12px}.tbl tr.mr td{font-size:13px;background:#FCFCFC;padding:6px 12px}</style>
+<link rel="icon" href="assets/logo-blanco.png">
+<link rel="stylesheet" href="assets/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<nav class="nav">
+  <a class="logo" href="index.html" title="Portada"><img src="assets/logo-blanco.png" alt="Pantaleon"></a>
+  <div class="ttl">LIBRO AZUL <span>TALLER</span></div>
+  <div class="sp"></div>
+  <div class="tabs"><a class="tab" href="libro-azul.html">» Libro Azul</a><a class="tab on" href="seguimiento.html">» Seguimiento</a></div>
+  <div class="upd" id="upd"></div>
+</nav>
+<div class="demo" id="demo"></div>
+<header class="phead">
+  <h1><span class="chev">»</span>Seguimiento</h1>
+  <div class="corte" id="corte"></div>
+</header>
+<div class="filters">
+  <div id="fSeg" style="display:contents"></div>
+  <label class="chk"><input type="checkbox" id="fPend"> Solo sobregiros sin comentario</label>
+  <div class="sp"></div>
+  <button class="btn g" id="bCsv">Descargar comentarios</button>
+  <button class="btn n" id="bCfg">Mi usuario</button>
+</div>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <section class="card">
+    <h2><span class="chev">»</span>General</h2>
+    <div class="wrap tall"><table class="tbl" id="tGen"></table></div>
+  </section>
+  <section class="card" id="secDet">
+    <h2><span class="chev">»</span>Detalle <span id="detRub" style="color:var(--orange)"></span></h2>
+    <p class="hint"><a href="#" id="clr">Ver todos los rubros</a> · <input type="search" id="fBus" placeholder="Buscar" style="height:30px;width:340px;padding:0 10px;border:1px solid var(--line);border-radius:4px"></p>
+    <div class="wrap tall"><table class="tbl" id="tDet"></table></div>
+  </section>
+</main>
+
+<div class="ov" id="ov"><div class="modal">
+  <h3 id="mT"></h3><div class="ctx" id="mC"></div>
+  <textarea id="mX" placeholder=""></textarea>
+  <div class="row"><span class="msg" id="mM"></span><button class="btn g" id="mN">Cancelar</button><button class="btn o" id="mOk">Guardar</button></div>
+</div></div>
+<aside class="drawer" id="drw">
+  <h3>Mi usuario</h3>
+  <label>Nombre</label><input type="text" id="cNom" placeholder="Ej. Juan Pérez">
+  <label>Token de GitHub</label><input type="password" id="cTok" placeholder="github_pat_…">
+  <p>Se pide una sola vez por computadora y se guarda solo en este navegador. Créalo en GitHub › Settings › Developer settings › Fine-grained tokens, con acceso a este repositorio y permiso <b>Contents: Read and write</b>.</p>
+  <label>Repositorio (usuario/repositorio)</label><input type="text" id="cRepo">
+  <p>En GitHub Pages se detecta solo.</p>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn o" id="cOk">Guardar</button><button class="btn g" id="cX">Cerrar</button></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+(async function(){
+  const {$,esc,money,cls,store}=LA;
+  const CAMPOS=["Clave","Nivel","Período","Coordinador/Jefe","Rubro Libro Azul","Centro de coste","Clase de coste","Denom.clase de coste","Real","Flexible","R - F","Comentario","Autor","Fecha"];
+  let F,COM=new Map(),RUB=null,EDIT=null,MATS=new Map(),ABIERTOS=new Set();
+  try{await LA.cargar()}catch(e){$("tGen").innerHTML=`<tr><td class="empty">No pude leer los datos: ${esc(e.message)}</td></tr>`;return}
+  const iR=()=>LA.idx("Val/Mon.so.CO"),iF=()=>LA.idx("Flexible $"),iD=()=>LA.idx("R - F");
+  const dif=v=>iD()>=0?v[iD()]:v[iR()]-v[iF()];
+
+  async function leerComentarios(){
+    let t=null;try{if(LA.repo())t=(await LA.ghLeer("data/comentarios.csv")).text}catch(e){}
+    if(t==null||t===""){try{t=await LA.txt("data/comentarios.csv")}catch(e){t=""}}
+    COM=new Map();LA.parseCsv(t).forEach(r=>{if(r.Clave)COM.set(r.Clave,r)});
+  }
+  const txtSel=k=>F.todos(k)?"TODOS":F.sel(k).join("+");
+  const kG=rub=>["G",txtSel("per"),txtSel("coord"),rub].join("|");
+  const kD=(ceco,cta)=>["D",txtSel("per"),ceco,cta].join("|");
+
+  function celda(k,d,ctx){
+    const c=COM.get(k),j=esc(JSON.stringify(ctx));
+    if(c&&c.Comentario)return `<td class="cm"><div class="txt">${esc(c.Comentario)}</div><div class="by">${esc(c.Autor)} · ${esc((c.Fecha||"").slice(0,10))}<button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
+    if(d>0.5)return `<td class="cm"><button class="add" data-k="${esc(k)}" data-c="${j}">Comentar</button></td>`;
+    return `<td class="cm"></td>`;
+  }
+  function pintar(){
+    const rows=LA.BASE.filter(F.pasa),pend=$("fPend").checked;
+    const gen=LA.agrupar(rows,r=>r.clas+"\u0001"+r.rub).sort((a,b)=>a.k.localeCompare(b.k,"es"));
+    const det=LA.agrupar(rows,r=>r.ceco+"\u0001"+r.cta);
+    const tot=gen.reduce((a,g)=>{a.r+=g.v[iR()];a.f+=g.v[iF()];a.d+=dif(g.v);return a},{r:0,f:0,d:0});
+    const sg=gen.filter(g=>dif(g.v)>0.5),sd=det.filter(g=>dif(g.v)>0.5);
+    const cg=sg.filter(g=>COM.get(kG(g.ref.rub))?.Comentario).length,cd=sd.filter(g=>COM.get(kD(g.ref.ceco,g.ref.cta))?.Comentario).length;
+    const ahorro=det.filter(g=>dif(g.v)<-0.5).reduce((a,g)=>a+dif(g.v),0),sobre=sd.reduce((a,g)=>a+dif(g.v),0);
+    $("kpis").innerHTML=[
+      ["Real",money(tot.r),"",""],["Flexible",money(tot.f),"",""],
+      ["R - F",`<span class="${cls(tot.d)}">${money(tot.d)}</span>`,`Sobregiros <span class="pos">${money(sobre)}</span> · Ahorros <span class="neg">${money(ahorro)}</span>`,"o"],
+      ["Sobregiros",`${sg.length} <small style="font-size:14px">rubros</small>`,`${sd.length} Centro de coste / Clase de coste`,"o"],
+      ["Comentados",`${cg+cd} / ${sg.length+sd.length}`,`Pendientes: ${(sg.length-cg)+(sd.length-cd)}`,""]
+    ].map(([l,v,s,c])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+    // general
+    let h=`<thead><tr><th class="t">Clasificacion Costo</th><th class="t">Rubro Libro Azul</th><th>Real</th><th>Flexible</th><th>R - F</th><th></th><th class="t">Comentario general</th></tr></thead><tbody>`;
+    gen.forEach(g=>{const d=dif(g.v),k=kG(g.ref.rub);if(pend&&!(d>0.5&&!COM.get(k)?.Comentario))return;
+      h+=`<tr class="clk${RUB===g.ref.rub?" sel":""}" data-r="${esc(g.ref.rub)}"><td class="t c1">${esc(g.ref.clas)}</td><td class="t">${esc(g.ref.rub)}</td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(d)}">${money(d)}</td><td>${d>0.5?'<span class="tag r">Sobregiro</span>':(d<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,d,{nivel:"General",rub:g.ref.rub,real:g.v[iR()],flex:g.v[iF()],d})}</tr>`});
+    h+=`<tr class="gt"><td class="t" colspan="2">Grand Total</td><td>${money(tot.r)}</td><td>${money(tot.f)}</td><td class="${cls(tot.d)}">${money(tot.d)}</td><td></td><td></td></tr>`;
+    $("tGen").innerHTML=h+"</tbody>";
+    // detalle
+    const q=$("fBus").value.trim().toLowerCase();
+    const base=rows.filter(r=>!RUB||r.rub===RUB);
+    const dr=LA.agrupar(base,r=>r.ceco+"\u0001"+r.cta).sort((a,b)=>dif(b.v)-dif(a.v));
+    MATS=new Map();LA.agrupar(base,r=>r.ceco+"\u0001"+r.cta+"\u0001"+r.mat+"\u0001"+r.dmat).forEach(m=>{const kk=m.ref.ceco+"\u0001"+m.ref.cta;if(!MATS.has(kk))MATS.set(kk,[]);MATS.get(kk).push(m)});
+    $("detRub").textContent=RUB?"· "+RUB:"";
+    let d=`<thead><tr><th class="t">Centro de coste</th><th class="t">Clase de coste</th><th class="t">Denom.clase de coste</th><th class="t">Rubro Libro Azul</th><th class="t">Coordinador/Jefe</th><th>Real</th><th>Flexible</th><th>R - F</th><th class="t">Comentario detalle</th></tr></thead><tbody>`;let n=0;
+    dr.forEach(g=>{const r=g.ref,x=dif(g.v),k=kD(r.ceco,r.cta),c=COM.get(k);
+      if(pend&&!(x>0.5&&!c?.Comentario))return;
+      if(q&&!(r.ceco+" "+r.cta+" "+r.den+" "+(c?.Comentario||"")+" "+(MATS.get(r.ceco+"\u0001"+r.cta)||[]).map(m=>m.ref.mat+" "+m.ref.dmat).join(" ")).toLowerCase().includes(q))return;
+      if(++n>1500)return;
+      const kk=r.ceco+"\u0001"+r.cta,mats=(MATS.get(kk)||[]).filter(m=>m.ref.mat!==""||m.ref.dmat!==""),abierto=ABIERTOS.has(kk);
+      d+=`<tr class="${mats.length?"clk2":""}" data-kk="${esc(kk)}"><td class="t">${mats.length?`<span class="tog">${abierto?"▾":"▸"}</span>`:""}${esc(r.ceco)}</td><td class="t">${esc(r.cta)}</td><td class="t">${esc(r.den)}</td><td class="t">${esc(r.rub)}</td><td class="t">${esc(r.coord)}</td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(x)}">${money(x)}</td>${celda(k,x,{nivel:"Detalle",rub:r.rub,ceco:r.ceco,cta:r.cta,den:r.den,coord:r.coord,real:g.v[iR()],flex:g.v[iF()],d:x})}</tr>`;
+      if(abierto&&mats.length){d+=`<tr class="mh"><td></td><td class="t">Material</td><td class="t" colspan="3">Descripción material</td><td>Real</td><td>Flexible</td><td>R - F</td><td></td></tr>`;
+        mats.sort((a,b)=>b.v[iR()]-a.v[iR()]).forEach(m=>{const y=dif(m.v);d+=`<tr class="mr"><td></td><td class="t">${esc(m.ref.mat||"(en blanco)")}</td><td class="t" colspan="3">${esc(m.ref.dmat)}</td><td>${money(m.v[iR()])}</td><td>${money(m.v[iF()])}</td><td class="${cls(y)}">${money(y)}</td><td></td></tr>`})}
+    });
+    if(!n)d+=`<tr><td class="empty" colspan="9">Sin filas para estos filtros.</td></tr>`;
+    if(n>1500)d+=`<tr><td class="t" colspan="9" style="color:var(--gray)">Mostrando 1,500 de ${n}. Usa los filtros o el buscador.</td></tr>`;
+    $("tDet").innerHTML=d+"</tbody>";
+  }
+
+  /* ---- eventos ---- */
+  document.addEventListener("click",e=>{
+    const b=e.target.closest(".cm button");if(b){e.stopPropagation();abrir(b.dataset.k,JSON.parse(b.dataset.c));return}
+    const t2=e.target.closest("tr.clk2");if(t2){const kk=t2.dataset.kk;ABIERTOS.has(kk)?ABIERTOS.delete(kk):ABIERTOS.add(kk);pintar();return}
+    const tr=e.target.closest("tr.clk");if(tr){RUB=RUB===tr.dataset.r?null:tr.dataset.r;pintar();if(RUB)$("secDet").scrollIntoView({behavior:"smooth"})}
+  });
+  function abrir(k,c){
+    if(!store.get("tok")||!store.get("nom")){LA.toast("Primero registra tu nombre y token en Mi usuario");cfg();return}
+    EDIT={k,c};
+    $("mT").textContent=c.nivel==="General"?"Comentario general · "+c.rub:"Comentario detalle · "+c.ceco+" · "+c.cta;
+    $("mC").innerHTML=`Período: <b>${esc(txtSel("per")==="TODOS"?"(Todos)":F.sel("per").join(", "))}</b> · Coordinador/Jefe: <b>${esc(c.coord||(txtSel("coord")==="TODOS"?"(Todos)":F.sel("coord").join(", ")))}</b>${c.den?" · "+esc(c.den):""}<br>Real ${money(c.real)} · Flexible ${money(c.flex)} · R - F <b class="pos">${money(c.d)}</b>`;
+    $("mX").value=COM.get(k)?.Comentario||"";$("mM").textContent="";$("ov").classList.add("on");setTimeout(()=>$("mX").focus(),50);
+  }
+  $("mN").onclick=()=>$("ov").classList.remove("on");
+  $("mOk").onclick=async()=>{
+    const t=$("mX").value.trim(),{k,c}=EDIT;$("mOk").disabled=true;$("mM").textContent="Guardando…";
+    const fila={"Clave":k,"Nivel":c.nivel,"Período":txtSel("per"),"Coordinador/Jefe":c.coord||txtSel("coord"),"Rubro Libro Azul":c.rub,"Centro de coste":c.ceco||"","Clase de coste":c.cta||"","Denom.clase de coste":c.den||"","Real":c.real.toFixed(2),"Flexible":c.flex.toFixed(2),"R - F":c.d.toFixed(2),"Comentario":t,"Autor":store.get("nom"),"Fecha":new Date().toISOString()};
+    try{
+      for(let i=0;i<3;i++){
+        const {sha,text}=await LA.ghLeer("data/comentarios.csv");const m=new Map();LA.parseCsv(text).forEach(r=>{if(r.Clave)m.set(r.Clave,r)});
+        t?m.set(k,fila):m.delete(k);
+        const csv="﻿"+Papa.unparse({fields:CAMPOS,data:[...m.values()].map(r=>CAMPOS.map(f=>r[f]??""))},{newline:"\n"})+"\n";
+        try{await LA.ghEscribir("data/comentarios.csv",csv,sha,`Comentario ${c.nivel}: ${c.rub}${c.ceco?" / "+c.ceco+" "+c.cta:""} (${store.get("nom")})`);COM=m;break}
+        catch(e){if((e.status!==409&&e.status!==422)||i===2)throw e}
+      }
+      $("ov").classList.remove("on");LA.toast("Comentario guardado");pintar();
+    }catch(e){$("mM").textContent="No se guardó: "+e.message}finally{$("mOk").disabled=false}
+  };
+  function cfg(){$("cNom").value=store.get("nom");$("cTok").value=store.get("tok");const R=LA.repo();$("cRepo").value=R?R.o+"/"+R.r:"";$("cRepo").disabled=location.hostname.endsWith(".github.io");$("drw").classList.add("on")}
+  $("bCfg").onclick=cfg;$("cX").onclick=()=>$("drw").classList.remove("on");
+  $("cOk").onclick=async()=>{store.set("nom",$("cNom").value.trim());store.set("tok",$("cTok").value.trim());if(!$("cRepo").disabled)store.set("repo",$("cRepo").value.trim());$("drw").classList.remove("on");LA.toast("Guardado");await leerComentarios();pintar()};
+  $("fPend").onchange=pintar;$("fBus").oninput=pintar;$("clr").onclick=e=>{e.preventDefault();RUB=null;pintar()};
+  $("bCsv").onclick=()=>{const csv="﻿"+Papa.unparse({fields:CAMPOS,data:[...COM.values()].map(r=>CAMPOS.map(f=>r[f]??""))});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="comentarios.csv";a.click()};
+
+  function armar(){F=LA.crearFiltros("fSeg",["per","coord","cat","ceco","cta","rub"],pintar,{defaults:null});const c=store.get("coord");}
+  armar();await leerComentarios();pintar();
+  setInterval(async()=>{await leerComentarios();pintar()},180000); // comentarios de otros, cada 3 min
+  LA.vigilar(()=>{armar();pintar()});
+})();
+</script>
+</body>
+</html>

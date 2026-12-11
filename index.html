@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libro Azul Taller · 2026-2027</title>
+<link rel="icon" href="assets/logo-blanco.png">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+body{background:var(--navy);overflow:hidden}
+.cover{position:relative;height:100vh;color:#fff;background:#172935 url(assets/portada.jpg) center 70%/cover no-repeat}
+.cover:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,41,53,.25) 0%,rgba(23,41,53,.15) 45%,rgba(23,41,53,.85) 100%)}
+.cover>*{position:absolute}
+.cover .logo{top:44px;right:56px;height:44px}
+.cover .area{top:52px;left:56px;font-size:14px;letter-spacing:3px;text-transform:uppercase;opacity:.85;font-weight:700}
+.cover .t{left:56px;right:56px;top:46%;transform:translateY(-50%)}
+.cover h1{margin:0;font-size:96px;line-height:1;font-weight:300;letter-spacing:1px;text-transform:uppercase}
+.cover h1 .o{color:var(--orange);font-weight:300}
+.cover h1 .w{font-weight:900}
+.cover .yr{display:flex;align-items:center;gap:18px;margin-top:18px;width:min(980px,100%)}
+.cover .yr:before,.cover .yr:after{content:"";flex:1;height:2px;background:#fff;opacity:.9}
+.cover .yr span{font-size:28px;font-weight:700;letter-spacing:6px}
+.cover .lead{margin-top:18px;font-size:20px;font-weight:300;opacity:.95}
+.cover .go{display:flex;gap:22px;margin-top:46px;flex-wrap:wrap}
+.cover .go a{display:flex;align-items:center;gap:16px;min-width:300px;padding:22px 28px;border-radius:6px;text-decoration:none;color:#fff;background:rgba(23,41,53,.72);border:2px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);transition:all .2s}
+.cover .go a:hover{border-color:var(--orange);background:rgba(23,41,53,.9);transform:translateY(-2px)}
+.cover .go a.main{background:var(--orange);border-color:var(--orange)}
+.cover .go a.main:hover{background:#ff7f2e}
+.cover .go .ch{font-size:40px;font-weight:900;letter-spacing:-6px;line-height:1}
+.cover .go a:not(.main) .ch{color:var(--orange)}
+.cover .go b{display:block;font-size:24px;font-weight:900;letter-spacing:.5px;text-transform:uppercase}
+.cover .go small{display:block;font-size:14px;opacity:.9;margin-top:3px}
+.cover .quote{left:56px;bottom:40px;font-style:italic;font-size:15px;opacity:.85}
+.cover .meta{right:56px;bottom:40px;text-align:right;font-size:13px;opacity:.85;line-height:1.5}
+.cover .meta b{color:var(--orange)}
+</style>
+</head>
+<body>
+<section class="cover">
+  <img class="logo" src="assets/logo-blanco.png" alt="Pantaleon">
+  <div class="t">
+    <h1><span class="o">Libro Azul</span> <span class="w">Taller</span></h1>
+    <div class="yr"><span>2026-2027</span></div>
+    <div class="go">
+      <a class="main" href="libro-azul.html"><span class="ch">»</span><span><b>Libro Azul</b></span></a>
+      <a href="seguimiento.html"><span class="ch">»</span><span><b>Seguimiento</b></span></a>
+    </div>
+  </div>
+  <div class="meta" id="meta"></div>
+</section>
+<script>
+(function(){
+  function escalar(){const z=Math.min(2.2,Math.max(1,innerWidth/1920));document.documentElement.style.zoom=z;document.querySelector(".cover").style.height=(innerHeight/z)+"px"}
+  addEventListener("resize",escalar);escalar();
+  fetch("data/meta.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(m=>{
+    const el=document.getElementById("meta");
+    el.innerHTML=(m.corte?m.corte+"<br>":"")+(m.actualizado?"Actualizado <b>"+new Date(m.actualizado).toLocaleString("es-GT",{dateStyle:"long",timeStyle:"short"})+"</b>":"");
+  }).catch(()=>{});
+})();
+</script>
+</body>
+</html>
