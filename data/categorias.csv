@@ -1,0 +1,481 @@
+CAT,Descripción categoría,Categoria
+GT0102AP01,Tractor Agrícola 1-25Hp 2WD,AP01
+GT0102AP08,Tractor Agrícola 76-100Hp 4WD,AP08
+GT0102AP10,Tractor Agrícola 101-125Hp 4WD,AP10
+GT0102AP17,Tractor Agrícola 151-175Hp 4WD,AP17
+GT0102AP22,Tractor Agrícola 176-200Hp 4WD Mov. Int.,AP22
+GT0102AP24,Tractor Agrícola 201-225Hp 4WD,AP24
+GT0102AP25,Tractor Agrícola 201-225Hp 4WD Mov. Int.,AP25
+GT0102AP34,Tractor Agrícola 300Hp En Adelante 4WD,AP34
+GT0102AR04,Tractor Agrícola 26-50Hp 4WD,AR04
+GT0102AR08,Tractor Agrícola 76-100Hp 4WD,AR08
+GT0102AR10,Tractor Agrícola 101-125Hp 4WD,AR10
+GT0102AR17,Tractor Agrícola 151-175Hp 4WD,AR17
+GT0102AR22,Tractor Agrícola 176-200Hp 4WD Mov. Int.,AR22
+GT0102AR24,Tractor Agrícola 201 - 225 Hp 4WD,AR24
+GT0102AR28,Tractor Agrícola 226-250Hp 4WD Mov. Int.,AR28
+GT0102AR34,Tractor Agrícola 300Hp En Adelante 4WD,AR34
+GT0102AR35,Aspersora Autopropulsada JD 4730,AR35
+GT0102BP04,Cosechadora De Semilla,BP04
+GT0102BR01,Cosechadora De Caña De Oruga,BR01
+GT0102BR04,Cosechadora De Semilla,BR04
+GT0102BR06,Cosechadora de doble surco,BR06
+GT0102BR07,Cosechadora De Caña De Oruga Est. Alto,BR07
+GT0102CP02,Alzadora De Caña 150-200Hp,CP02
+GT0102CR02,Alzadora De Caña 150-200Hp,CR02
+GT0102DP02,Motobombas Diesel De 51 - 100 Hp C/Tub,DP02
+GT0102DP03,Motobombas Diesel De 101-150Hp,DP03
+GT0102DP06,Motobomba De Caudal,DP06
+GT0102DP08,Motobomba De Glp,DP08
+GT0102DP12,Equipo De Riego Móvil,DP12
+GT0102DR02,Motobombas Diesel De 51 - 100 Hp C/Tub,DR02
+GT0102DR05,Motobombas De Aspersión Estacionarias,DR05
+GT0102DR06,Motobomba De Caudal,DR06
+GT0102DR15,Motobomba A Gas Con Tubería,DR15
+GT0102EP01,"Camión De 3,000-5,000 Kg 2WD",EP01
+GT0102EP02,"Camión De 3,000-5,000 Kg 4WD",EP02
+GT0102EP05,"Camión De 11,000-20,000 Kg 2WD",EP05
+GT0102EP08,Camión De Volteo De 10-12 M3,EP08
+GT0102EP09,Camión Cisterna Contra Incendios 4X4,EP09
+GT0102EP10,Camión Cisterna Contra Incendios 4X6,EP10
+GT0102EP13,Cabezales Usos Varios,EP13
+GT0102EP15,Camión De Autovolteo De Semilla,EP15
+GT0102ER01,"Camión De 3,000-5,000 Kg 2WD",ER01
+GT0102ER02,"Camión De 3,000-5,000 Kg 4WD",ER02
+GT0102ER05,"Camión De 11,000-20,000 Kg 2WD",ER05
+GT0102ER08,Camión De Volteo De 10-12 M3,ER08
+GT0102ER09,Camión Cisterna Contra Incendios 4X4,ER09
+GT0102ER13,Cabezales Usos Varios,ER13
+GT0102ER15,Camión De Autovolteo De Semilla,ER15
+GT0102FP02,"Cabezal Cañero De 91,000-135,999 Kg",FP02
+GT0102FR02,"Cabezal Cañero De 91,000-135,999 Kg",FR02
+GT0102FR03,"Cabezal Cañero De 136,000 - 179,999 Kg",FR03
+GT0102FR05,"Cabezal Cañero Mas De 227,000 Kg",FR05
+GT0102FR06,"Cabezal Cañero Mas De 227,000 Kg 3 Ejes",FR06
+GT0102GP01,Plataforma Para Cabezal,GP01
+GT0102GP02,Plataforma Para Mantenimiento,GP02
+GT0102GP03,Góndola Azucarera,GP03
+GT0102GP05,Low-Boy,GP05
+GT0102GP11,Carretón Para Movimientos Varios,GP11
+GT0102GP12,Carretón Para Accesorios De Riego,GP12
+GT0102GP16,"Cisterna 1,890-3,700 l",GP16
+GT0102GP18,"Cisterna Mayor A 11,350 l",GP18
+GT0102GP19,Cisterna Para Agua Potable,GP19
+GT0102GR05,Low-Boy,GR05
+GT0102GR08,Equipo Portacontenedor,GR08
+GT0102GR12,Carretón Para Accesorios De Riego,GR12
+GT0102GR15,Carretón Para Acarreo De Semilla,GR15
+GT0102HP02,Carreta Cañera Tipo High Dump,HP02
+GT0102HP05,Dolly,HP05
+GT0102HR02,Carreta Cañera Tipo High Dump,HR02
+GT0102HR05,Dolly,HR05
+GT0102HR06,Carretón Autovolteo Cap 10 t,HR06
+GT0102HR07,Carretón Autovolteo Cap. 21 T,HR07
+GT0102JR01,Autobús,JR01
+GT0102KP06,Vehículo Suv 4 Cilindros Gasolina 4WD,KP06
+GT0102KP08,Vehículo Suv 6 Cilindros Gasolina 4WD,KP08
+GT0102KP10,Pick Up 4 Cilindros Diesel 4WD,KP10
+GT0102KP17,Vehículo 8 Cilindros Diesel,KP17
+GT0102KP20,Vehículo Eléctrico,KP20
+GT0102KR01,Motocicleta,KR01
+GT0102KR07,Vehículo Suv 6 Cilindros Gasolina 2WD,KR07
+GT0102KR08,Vehículo Suv 6 Cilindros Gasolina 4WD,KR08
+GT0102KR10,Pick Up 4 Cilindros Diesel 4WD,KR10
+GT0102KR18,Microbús 4 Cilindros,KR18
+GT0102LP05,"Grúa 0-10,000 Kg",LP05
+GT0102LP08,"Grúa 31,000 Kg En Adelante",LP08
+GT0102LP22,Montacarga Telescópica,LP22
+GT0102LP35,Picadora Industrial,LP35
+GT0102LP37,Grúa Man Lift,LP37
+GT0102LR02,Cargador Frontal 200Hp En Adelante,LR02
+GT0102LR08,"Grúa 31,000 Kg En Adelante",LR08
+GT0102LR10,Motoniveladora De 201-250Hp,LR10
+GT0102LR13,Excavadora De 151-200Hp,LR13
+GT0102LR20,Montacarga Diesel,LR20
+GT0102LR22,Montacarga Telescópica,LR22
+GT0102LR33,Montacarga 10 t,LR33
+GT0102MP01,Generador de Electricidad,MP01
+GT0102MP10,Compresor de Combustión Interna,MP10
+GT0102MP11,Máquina de Soldar,MP11
+GT0102MP14,ESTACIONES,MP14
+GT0102MR01,Generador de Electricidad,MR01
+GT0102MR08,Bomba De Presión Constante,MR08
+GT0102MR19,Torno CNC,MR19
+GT0102MR20,Fresadora CNC,MR20
+GT0102NP01,Aguilones Para Fumigación,NP01
+GT0102NP02,Escarificador,NP02
+GT0102NP04,Ferticultivadora De Abono Liquido,NP04
+GT0102NP06,Fertilizadora De Tiro,NP06
+GT0102NP07,Cultivadora,NP07
+GT0102NP08,Cuchilla Niveladora,NP08
+GT0102NP09,"Chapeadora (Incluye 1,2,3,4 Cuerpos)",NP09
+GT0102NP11,Arado De Cincel,NP11
+GT0102NP12,Subsolador,NP12
+GT0102NP13,Rastro Arado,NP13
+GT0102NP14,Pulidora,NP14
+GT0102NP15,Surqueador,NP15
+GT0102NP16,Surqueador De 1 Surco,NP16
+GT0102NP20,Tapadora De Semilla,NP20
+GT0102NP21,Sembradora De Caña,NP21
+GT0102NP22,Tanque Nodriza,NP22
+GT0102NP23,Zanjeador De Acequias,NP23
+GT0102NP24,Alineadora De Residuos,NP24
+GT0102NP30,Canterizador,NP30
+GT0102NP31,Encaladora,NP31
+GT0102NP32,Recogedora De Piedra,NP32
+GT0102NP33,Desmenuzadora De Residuos,NP33
+GT0102NP34,Góndola Para Trasiego De Fertilizante,NP34
+GT0102NP40,Mini Sembradora De Caña,NP40
+GT0102NP41,Podadora,NP41
+GT0102NR15,Surqueador,NR15
+GT0102NR21,Sembradora De Caña,NR21
+GT01021089,GERENCIA COI,1089
+GT01021093,Centro de Monitoreo,1093
+GT0102A001,GCIA. AGRICOLA,A001
+GT0102A004,COSECHA,A004
+GT0102A090,MANT. SEMI FIJO ASP.,A090
+GT01020001,ADMON. TALLER,0001
+GT01020002,IMPLEMENTOS,0002
+GT01020003,EQUIPOS DE ARRASTRE,0003
+GT01020004,VEHICULOS LIVIANOS,0004
+GT01020005,CABEZALES / BUSES,0005
+GT01020006,MAQ. INDUSTRIAL,0006
+GT01020007,MAQUINARIA AGRÍCOLA,0007
+GT01020008,ELECTRICIDAD / A.C.,0008
+GT01020009,MAQUINADO,0009
+GT01020010,PINTURA,0010
+GT01020011,LLANTERA,0011
+GT01020012,MTO. MENOR TRANSP.,0012
+GT01020013,EQUIPO DE RIEGO,0013
+GT01020014,SERV. APOYO A TALLER,0014
+GT01020015,ADMON. MAQUINARIA,0015
+GT01020016,GEST. COMBUSTIBLE,0016
+GT01020017,TALLERES SATÉLITE,0017
+GT01020018,TALLER CONTROL DE QU,0018
+GT01020019,TALLER DE SIEMBRA ME,0019
+GT01020020,TALLER FERTILIZACIÓN,0020
+GT01020021,TALLER CONTROL MALEZ,0021
+GT01020022,CAPACITACIÓN TALLER,0022
+GT01020023,PREDIO MAQUINARIA,0023
+GT01020024,MANTENIMIENTO HARDWA,0024
+GT0102MR18,Máquina Plasma CNC,MR18
+GT0102AR25,TR MI 201-225 HP 4WD,AR25
+GT0102AP12,Tractor Agrícola 126-150Hp 2WD,AP12
+GT0102AP15,Tractor Agrícola 126-150Hp 4WD Mov. Int.,AP15
+GT0102AP19,Tractor Agrícola 151-175Hp 4WD Mov. Int.,AP19
+GT0102AR15,Tractor Agrícola 126-150Hp 4WD Mov. Int.,AR15
+GT0102AR19,Tractor Agrícola 151-175Hp 4WD Mov. Int.,AR19
+GT0102DP10,Equipo De Riego  Frontal,DP10
+GT0102FP03,"Cabezal Cañero De 136,000 - 179,999 Kg",FP03
+GT0102FP06,"Cabezal Cañero Mas De 227,000 Kg 3 Ejes",FP06
+GT0102GP06,Low-Boy Para Cosechadora,GP06
+GT0102GP10,Equipo De Arrastre Madera Autocargable,GP10
+GT0102HR03,Carretón Autovolteo Cap 8 t,HR03
+GT0102LP34,Limpiadora De Residuos,LP34
+GT0102LP36,Silo Enfardadora,LP36
+GT0102NP05,Ferticultivadora De Abono Granulado,NP05
+GT0102NP25,Picadora Alzadora De Residuos,NP25
+GT0102NP36,Alineadora para piedras,NP36
+GT0102NP38,Extractora De Piedra,NP38
+GT0102NP39,Cabina P/Siembra Semi Mecanizada,NP39
+GT01026005,MJO. AZ. BOD. INT.,6005
+GT0102AP02,Tractor Agrícola 1-25Hp 4WD,AP02
+GT0102AP03,Tractor Agrícola 26-50Hp 2WD,AP03
+GT0102AP04,Tractor Agrícola 26-50Hp 4WD,AP04
+GT0102AP05,Tractor Agrícola 51-75Hp 2WD,AP05
+GT0102AP06,Tractor Agrícola 51-75Hp 4WD,AP06
+GT0102AP07,Tractor Agrícola 76-100Hp 2WD,AP07
+GT0102AP09,Tractor Agrícola 101-125Hp 2WD,AP09
+GT0102AP11,Tractor Agrícola 101-125Hp 4WD Hi-Crop,AP11
+GT0102AP13,Tractor Agrícola 126-150Hp 4WD,AP13
+GT0102AP14,Tractor Agrícola 126-150Hp 4WD Hi-Crop,AP14
+GT0102AP16,Tractor Agrícola 151-175Hp 2WD,AP16
+GT0102AP18,Tractor Agrícola 151-175Hp 4WD Hi-Crop,AP18
+GT0102AP20,Tractor Agrícola 176-200Hp 2WD,AP20
+GT0102AP21,Tractor Agrícola 176-200Hp 4WD,AP21
+GT0102AP23,Tractor Agrícola 201-225Hp 2WD,AP23
+GT0102AP26,Tractor Agrícola 226-250Hp 2WD,AP26
+GT0102AP27,Tractor Agrícola 226-250Hp 4WD,AP27
+GT0102AP28,Tractor Agrícola 226-250Hp 4WD Mov. Int.,AP28
+GT0102AP29,Tractor Agrícola 251-275Hp 2WD,AP29
+GT0102AP30,Tractor Agrícola 251-275Hp 4WD,AP30
+GT0102AP31,Tractor Agrícola 276-300Hp 2WD,AP31
+GT0102AP32,Tractor Agrícola 276-300Hp 4WD,AP32
+GT0102AP33,Tractor Agrícola 300Hp En Adelante 2WD,AP33
+GT0102AP35,Aspersora Autopropulsada JD 4730,AP35
+GT0102AR01,Tractor Agrícola 1-25Hp 2WD,AR01
+GT0102AR02,Tractor Agrícola 1-25Hp 4WD,AR02
+GT0102AR03,Tractor Agrícola 26-50Hp 2WD,AR03
+GT0102AR05,Tractor Agrícola 51-75Hp 2WD,AR05
+GT0102AR06,Tractor Agrícola 51-75Hp 4WD,AR06
+GT0102AR07,Tractor Agrícola 76-100Hp 2WD,AR07
+GT0102AR09,Tractor Agrícola 101-125Hp 2WD,AR09
+GT0102AR11,Tractor Agrícola 101-125Hp 4WD Hi-Crop,AR11
+GT0102AR12,Tractor Agrícola 126-150Hp 2WD,AR12
+GT0102AR13,Tractor Agrícola 126-150Hp 4WD,AR13
+GT0102AR14,Tractor Agrícola 126-150Hp 4WD Hi-Crop,AR14
+GT0102AR16,Tractor Agrícola 151-175Hp 2WD,AR16
+GT0102AR18,Tractor Agrícola 151-175Hp 4WD Hi-Crop,AR18
+GT0102AR20,Tractor Agrícola 176-200Hp 2WD,AR20
+GT0102AR21,Tractor Agrícola 176-200Hp 4WD,AR21
+GT0102AR23,Tractor Agrícola 201-225Hp 2WD,AR23
+GT0102AR26,Tractor Agrícola 226-250Hp 2WD,AR26
+GT0102AR27,Tractor Agrícola 226-250Hp 4WD,AR27
+GT0102AR29,Tractor Agrícola 251-275Hp 2WD,AR29
+GT0102AR30,Tractor Agrícola 251-275Hp 4WD,AR30
+GT0102AR31,Tractor Agrícola 276-300Hp 2WD,AR31
+GT0102AR32,Tractor Agrícola 276-300Hp 4WD,AR32
+GT0102AR33,Tractor Agrícola 300Hp En Adelante 2WD,AR33
+GT0102BP01,Cosechadora De Caña De Oruga,BP01
+GT0102BP02,Cosechadora De Caña De Llanta,BP02
+GT0102BP03,Cortadora De Caña Semi-Mecanica,BP03
+GT0102BR02,Cosechadora De Caña De Llanta,BR02
+GT0102BR03,Cortadora De Caña Semi-Mecanica,BR03
+GT0102BR05,Cosechadora de granos,BR05
+GT0102CP01,Alzadora De Caña 80-100Hp,CP01
+GT0102CP03,Tractor Alzadora De Caña 80-100Hp,CP03
+GT0102CR01,Alzadora De Caña 80-100Hp,CR01
+GT0102CR03,Tractor Alzadora De Caña 80-100Hp,CR03
+GT0102DP01,Motobombas Diesel De 76-100Hp,DP01
+GT0102DP04,Motobombas Diesel Mas De 150Hp,DP04
+GT0102DP05,Motobombas De Aspersión Estacionarias,DP05
+GT0102DP07,Motobomba De Electricidad,DP07
+GT0102DP09,Equipo De Riego Pivote Fijo,DP09
+GT0102DP11,Equipo De Riego Frontal Pivote,DP11
+GT0102DP13,Equipo De Riego Eléctrico 200 - 250 Hp,DP13
+GT0102DP14,Equipo De Riego Eléctrico 25 - 75 Hp,DP14
+GT0102DP15,Motobomba A Gas Con Tubería,DP15
+GT0102DP16,Motobomba  De Un Cilindro 15 Hp,DP16
+GT0102DP17,Motor De Pozo De 140 A 195 Hp,DP17
+GT0102DP18,Motobomba Etanol,DP18
+GT0102DP19,Equipo de riego 2 alas,DP19
+GT0102DR01,Motobombas Diesel De 76-100Hp,DR01
+GT0102DR03,Motobombas Diesel De 101-150Hp,DR03
+GT0102DR04,Motobombas Diesel Mas De 150Hp,DR04
+GT0102DR07,Motobomba De Electricidad,DR07
+GT0102DR08,Motobomba De Glp,DR08
+GT0102DR09,Equipo De Riego Pivote Fijo,DR09
+GT0102DR10,Equipo De Riego  Frontal,DR10
+GT0102DR11,Equipo De Riego Frontal Pivote,DR11
+GT0102DR12,Equipo De Riego Móvil,DR12
+GT0102DR13,Equipo De Riego Eléctrico 200 - 250 Hp,DR13
+GT0102DR14,Equipo De Riego Eléctrico 25 - 75 Hp,DR14
+GT0102DR16,Motobomba De Un Cilindro 15 Hp,DR16
+GT0102DR17,Motor De Pozo De 140 A 195 Hp,DR17
+GT0102DR18,Motobomba Etanol,DR18
+GT0102DR19,Equipo de riego 2 alas,DR19
+GT0102EP03,"Camión De 6,000-10,000 Kg 2WD",EP03
+GT0102EP04,"Camión De 6,000-10,000 Kg 4WD",EP04
+GT0102EP06,"Camión De 11,000-20,000 Kg 4WD",EP06
+GT0102EP07,Camión De Volteo De 6-9 M3,EP07
+GT0102EP11,Camión Cisterna Contra Incendios 6X6,EP11
+GT0102EP12,Camión Cisterna Combustible,EP12
+GT0102EP14,"Camión de 3,000-5,000 Kg 2WD + Grúa 3-5",EP14
+GT0102EP16,Camión de Apoyo Renta a Corto Plazo,EP16
+GT0102ER03,"Camión De 6,000-10,000 Kg 2WD",ER03
+GT0102ER04,"Camión De 6,000-10,000 Kg 4WD",ER04
+GT0102ER06,"Camión De 11,000-20,000 Kg 4WD",ER06
+GT0102ER07,Camión De Volteo De 6-9 M3,ER07
+GT0102ER10,Camión Cisterna Contra Incendios 4X6,ER10
+GT0102ER11,Camión Cisterna Contra Incendios 6X6,ER11
+GT0102ER12,Camión Cisterna Combustible,ER12
+GT0102ER14,"Camión de 3,000-5,000 Kg 2WD + Grúa 3-5",ER14
+GT0102FP01,"Cabezal Cañero De 80,000-90,999 Kg",FP01
+GT0102FP04,"Cabezal Cañero De 180,000-226,999 Kg",FP04
+GT0102FP05,"Cabezal Cañero Mayor A 227,000 Kg",FP05
+GT0102FR01,"Cabezal Cañero De 80,000-90,999 Kg",FR01
+GT0102FR04,"Cabezal Cañero De 180,000-226,999 Kg",FR04
+GT0102GP04,Furgón,GP04
+GT0102GP07,Equipo De Arrastre Semillera,GP07
+GT0102GP08,Equipo Portacontenedor,GP08
+GT0102GP09,Equipo De Arrastre Para Madera,GP09
+GT0102GP13,Bus Colero,GP13
+GT0102GP14,Equipo De Arrastre De Cachaza,GP14
+GT0102GP15,Carretón Para Acarreo De Semilla,GP15
+GT0102GP17,"Cisterna 3,780-11,350 l",GP17
+GT0102GP20,Tráiler Remolque,GP20
+GT0102GR01,Plataforma Para Cabezal,GR01
+GT0102GR02,Plataforma Para Mantenimiento,GR02
+GT0102GR03,Góndola Azucarera,GR03
+GT0102GR04,Furgón,GR04
+GT0102GR06,Low-Boy Para Cosechadora,GR06
+GT0102GR07,Equipo De Arrastre Semillera,GR07
+GT0102GR09,Equipo De Arrastre Para Madera,GR09
+GT0102GR10,Equipo De Arrastre Madera Autocargable,GR10
+GT0102GR11,Carretón Para Movimientos Varios,GR11
+GT0102GR13,Bus Colero,GR13
+GT0102GR14,Equipo De Arrastre De Cachaza,GR14
+GT0102GR16,"Cisterna 1,890-3,700 l",GR16
+GT0102GR17,"Cisterna 3,780-11,350 l",GR17
+GT0102GR18,"Cisterna Mayor A 11,350 l",GR18
+GT0102GR19,Cisterna Para Agua Potable,GR19
+GT0102GR20,Tráiler Remolque,GR20
+GT0102HP01,Carreta Cañera Tipo Chain Net,HP01
+GT0102HP03,Carretón Autovolteo Cap 8 t,HP03
+GT0102HP04,Carretón Cañero Cuello De Ganzo,HP04
+GT0102HP06,Carretón Autovolteo Cap 10 t,HP06
+GT0102HP07,Carretón Autovolteo Cap. 21 T,HP07
+GT0102HR01,Carreta Cañera Tipo Chain Net,HR01
+GT0102HR04,Carretón Cañero Cuello De Ganzo,HR04
+GT0102KP01,Motocicleta,KP01
+GT0102KP02,Motos 4 Ruedas 4WD,KP02
+GT0102KP03,Vehículo Suv 4 Cilindros Diesel 2WD,KP03
+GT0102KP04,Vehículo Suv 4 Cilindros Diesel 4WD,KP04
+GT0102KP05,Vehículo Suv 4 Cilindros Gasolina 2WD,KP05
+GT0102KP07,Vehículo Suv 6 Cilindros Gasolina 2WD,KP07
+GT0102KP09,Pick Up 4 Cilindros Diesel 2WD,KP09
+GT0102KP11,Pick Up 6 Cilindros Diesel 4WD,KP11
+GT0102KP12,Pick Up 4 Cilindros Gasolina 2WD,KP12
+GT0102KP13,Pick Up 4 Cilindros Gasolina 4WD,KP13
+GT0102KP14,Pick Up 6 Cilindros Gasolina 4WD,KP14
+GT0102KP15,Automóvil 4 Cilindros Gasolina,KP15
+GT0102KP16,Vehículo 8 Cilindros Gasolina,KP16
+GT0102KP18,Microbús 4 Cilindros,KP18
+GT0102KP19,Vehículo Combustible Flex,KP19
+GT0102KR02,Motos 4 Ruedas 4WD,KR02
+GT0102KR03,Vehículo Suv 4 Cilindros Diesel 2WD,KR03
+GT0102KR04,Vehículo Suv 4 Cilindros Diesel 4WD,KR04
+GT0102KR05,Vehículo Suv 4 Cilindros Gasolina 2WD,KR05
+GT0102KR06,Vehículo Suv 4 Cilindros Gasolina 4WD,KR06
+GT0102KR09,Pick Up 4 Cilindros Diesel 2WD,KR09
+GT0102KR11,Pick Up 6 Cilindros Diesel 4WD,KR11
+GT0102KR12,Pick Up 4 Cilindros Gasolina 2WD,KR12
+GT0102KR13,Pick Up 4 Cilindros Gasolina 4WD,KR13
+GT0102KR14,Pick Up 6 Cilindros Gasolina 4WD,KR14
+GT0102KR15,Automóvil 4 Cilindros Gasolina,KR15
+GT0102KR16,Vehículo 8 Cilindros Gasolina,KR16
+GT0102KR17,Vehículo 8 Cilindros Diesel,KR17
+GT0102KR19,Vehículo Combustible Flex,KR19
+GT0102KR20,Vehículo Eléctrico,KR20
+GT0102LP01,Cargador Frontal 150-200Hp,LP01
+GT0102LP02,Cargador Frontal 200Hp En Adelante,LP02
+GT0102LP03,Grúa Cañera (Tractor),LP03
+GT0102LP04,"Grúa Camión 12,000 Kg",LP04
+GT0102LP06,"Grúa 11,000 - 20,000 Kg",LP06
+GT0102LP07,"Grúa 21,000-30,000 Kg",LP07
+GT0102LP09,Motoniveladora De 125-200Hp,LP09
+GT0102LP10,Motoniveladora De 201-250Hp,LP10
+GT0102LP11,Retroexcavadora,LP11
+GT0102LP12,Excavadora De 100-150Hp,LP12
+GT0102LP13,Excavadora De 151-200Hp,LP13
+GT0102LP14,Tractor De Oruga De 80-89 Hp,LP14
+GT0102LP15,Tractor De Oruga De 90-115Hp,LP15
+GT0102LP16,Tractor De Oruga De 145-184 Hp,LP16
+GT0102LP17,Tractor De Oruga De 185-199 Hp,LP17
+GT0102LP18,Tractor De Oruga De 200Hp En Adelante,LP18
+GT0102LP19,Montacarga Gasolina,LP19
+GT0102LP20,Montacarga Diesel,LP20
+GT0102LP21,Montacarga Eléctrico,LP21
+GT0102LP23,Draga De Cable,LP23
+GT0102LP24,Vibrocompactadora,LP24
+GT0102LP25,Excavadora De 1-49 Hp,LP25
+GT0102LP26,Excavadora De 50 - 99 Hp,LP26
+GT0102LP27,Excavadora De Pozo,LP27
+GT0102LP28,Trituradora De Madera,LP28
+GT0102LP29,Camión 25 t  C/Tanque cisterna 5000 gl,LP29
+GT0102LP30,Camión Art 6x6 Contra Incendio 3500 l,LP30
+GT0102LP31,Minicargador,LP31
+GT0102LP32,Cosechadora Forestal,LP32
+GT0102LP33,Montacarga 10 Ton,LP33
+GT0102LR01,Cargador Frontal 150-200Hp,LR01
+GT0102LR03,Grúa Cañera (Tractor),LR03
+GT0102LR04,"Grúa Camión 12,000 Kg",LR04
+GT0102LR05,"Grúa 0-10,000 Kg",LR05
+GT0102LR06,"Grúa 11,000-20,000 Kg",LR06
+GT0102LR07,"Grúa 21,000-30,000 Kg",LR07
+GT0102LR09,Motoniveladora De 125-200Hp,LR09
+GT0102LR11,Retroexcavadora,LR11
+GT0102LR12,Excavadora De 100-150Hp,LR12
+GT0102LR14,Tractor De Oruga De 80-89 Hp,LR14
+GT0102LR15,Tractor De Oruga De 90-115Hp,LR15
+GT0102LR16,Tractor De Oruga De 145-184 Hp,LR16
+GT0102LR17,Tractor De Oruga De 185-199 Hp,LR17
+GT0102LR18,Tractor De Oruga De 200Hp En Adelante,LR18
+GT0102LR19,Montacarga Gasolina,LR19
+GT0102LR21,Montacarga Eléctrico,LR21
+GT0102LR23,Draga De Cable,LR23
+GT0102LR24,Vibrocompactadora,LR24
+GT0102LR25,Excavadora 1-49 Hp,LR25
+GT0102LR26,Excavadora De 50 - 99 Hp,LR26
+GT0102LR27,Excavadora De Pozo,LR27
+GT0102LR28,Trituradora De Madera,LR28
+GT0102LR29,Camión 25 t  C/Tanque cisterna 5000 gl,LR29
+GT0102LR30,Camión Art 6x6 Contra Incendio 3500 l,LR30
+GT0102LR31,Minicargador,LR31
+GT0102LR32,Cosechadora Forestal,LR32
+GT0102LR34,Limpiadora De Residuos,LR34
+GT0102LR35,Picadora industrial,LR35
+GT0102LR36,Silo Enfardadora,LR36
+GT0102LR37,Grúa Man Lift,LR37
+GT0102MP02,Compactadora De Combustión Interna,MP02
+GT0102MP03,Bomba De Achique,MP03
+GT0102MP04,Motosierra,MP04
+GT0102MP05,Mezcladora De Concreto,MP05
+GT0102MP06,Chapeadora Manual,MP06
+GT0102MP07,Bombas Nebuladizadoras,MP07
+GT0102MP08,Bomba De Presión Constante,MP08
+GT0102MP09,Lanzallamas,MP09
+GT0102MP12,Torre de Iluminación,MP12
+GT0102MP13,Avión de aplicaciones aéreas,MP13
+GT0102MR02,Compactadora De Combustión Interna,MR02
+GT0102MR03,Bomba De Achique,MR03
+GT0102MR04,Motosierra,MR04
+GT0102MR05,Mezcladora De Concreto,MR05
+GT0102MR06,Chapeadora Manual,MR06
+GT0102MR07,Bombas Nebuladizadoras,MR07
+GT0102MR09,Lanzallamas,MR09
+GT0102MR10,Compresor de Combustión Interna,MR10
+GT0102MR11,Máquina de Soldar,MR11
+GT0102MR12,Torre de Iluminación,MR12
+GT0102MR13,Avión de aplicaciones aéreas,MR13
+GT0102NP03,Rastra Sanitaria,NP03
+GT0102NP10,Retroexcavadora De 3 Puntos,NP10
+GT0102NP17,Surqueador De Riego Por Goteo,NP17
+GT0102NP18,Rufa Niveladora,NP18
+GT0102NP19,Rastra Pulidora,NP19
+GT0102NP26,Traíllas De Nivelación De Suelos,NP26
+GT0102NP27,Rectificadora De Residuos,NP27
+GT0102NP28,Equipo de riego autopropulsado,NP28
+GT0102NP29,Trituradora de Piedra STCH 250 1000 RPM,NP29
+GT0102NP35,Taladro perforador con acople 3 puntos,NP35
+GT0102NP37,Niveladora,NP37
+GT0102NR01,Aguilones Para Fumigación,NR01
+GT0102NR02,Escarificador,NR02
+GT0102NR03,Rastra Sanitaria,NR03
+GT0102NR04,Ferticultivadora De Abono Liquido,NR04
+GT0102NR05,Ferticultivadora De Abono Granulado,NR05
+GT0102NR06,Fertilizadora De Tiro,NR06
+GT0102NR07,Cultivadora,NR07
+GT0102NR08,Cuchilla Niveladora,NR08
+GT0102NR09,"Chapeadora (Incluye 1,2,3,4 Cuerpos)",NR09
+GT0102NR10,Retroexcavadora De 3 Puntos,NR10
+GT0102NR11,Arado De Cincel,NR11
+GT0102NR12,Subsolador,NR12
+GT0102NR13,Rastro Arado,NR13
+GT0102NR14,Pulidora,NR14
+GT0102NR16,Surqueador De 1 Surco,NR16
+GT0102NR17,Surqueador De Riego Por Goteo,NR17
+GT0102NR18,Rufa Niveladora,NR18
+GT0102NR19,Rastra Pulidora,NR19
+GT0102NR20,Tapadora De Semilla,NR20
+GT0102NR22,Tanque Nodriza,NR22
+GT0102NR23,Zanjeador De Acequias,NR23
+GT0102NR24,Alineadora De Residuos,NR24
+GT0102NR25,Picadora Alzadora De Residuos,NR25
+GT0102NR26,Traíllas De Nivelación De Suelos,NR26
+GT0102NR27,Rectificadora De Residuos,NR27
+GT0102NR28,Equipo de riego autopropulsado,NR28
+GT0102NR29,Trituradora de Piedra STCH 250 1000 RPM,NR29
+GT0102NR30,Canterizador,NR30
+GT0102NR31,Encaladora,NR31
+GT0102NR32,Recogedora De Piedra,NR32
+GT0102NR33,Desmenuzadora De Residuos,NR33
+GT0102NR34,Góndola Para Trasiego De Fertilizante,NR34
+GT0102NR35,Taladro perforador con acople 3 puntos,NR35
+GT0102NR36,Alineadora para piedras,NR36
+GT0102NR37,Niveladora,NR37
+GT0102NR38,Extractora De Piedra,NR38
+GT0102NR39,Cabina P/Siembra Semi Mecanizada,NR39
+GT0102NR40,Mini Sembradora De Caña,NR40
+GT0101A001,GCIA. AGRICOLA,
+GT02020001,ADMON. TALLER,
