@@ -75,6 +75,8 @@ const LA = (() => {
   }
 
   /* ---------- agregación ---------- */
+  // periodos que ya tienen Real (acumulado al corte, como el Libro Azul)
+  function perConReal(){const i=idx("Val/Mon.so.CO"),m=new Map();for(const r of BASE){if(r.per!=="")m.set(r.per,(m.get(r.per)||0)+Math.abs(r.v[i]||0))}return [...m].filter(([p,v])=>v>0.5).map(([p])=>p)}
   function agrupar(rows,keyFn){const m=new Map();for(const r of rows){const k=keyFn(r);let g=m.get(k);if(!g){g={k,ref:r,v:new Array(MEDIDAS.length).fill(0)};m.set(k,g)}for(let i=0;i<r.v.length;i++)g.v[i]+=r.v[i]}return [...m.values()]}
   const idx=col=>MEDIDAS.findIndex(([c])=>c===col);
 
@@ -88,6 +90,6 @@ const LA = (() => {
   async function ghLeer(path){const j=await gh(path);if(!j)return {sha:null,text:""};if(j.content)return {sha:j.sha,text:b64d(j.content)};const r=await fetch(j.download_url+"?t="+Date.now());return {sha:j.sha,text:await r.text()}}
   const ghEscribir=(path,text,sha,msg)=>gh(path,{method:"PUT",body:{message:msg,content:b64e(text),sha:sha||undefined,branch:"main"}});
 
-  return {$,ORDEN,MESES,DIM,store,esc,money,cls,parseCsv,toast,cargar,vigilar,crearFiltros,agrupar,idx,repo,gh,ghLeer,ghEscribir,txt,
+  return {$,ORDEN,MESES,DIM,store,esc,money,cls,parseCsv,toast,cargar,vigilar,crearFiltros,agrupar,perConReal,idx,repo,gh,ghLeer,ghEscribir,txt,
     get BASE(){return BASE},get MEDIDAS(){return MEDIDAS},get META(){return META},get FILTROS(){return FILTROS}};
 })();
