@@ -5,7 +5,7 @@ const LA = (() => {
   const ORDEN = [11,12,1,2,3,4,5,6,7,8,9,10];
   const MESES = {1:"Ene",2:"Feb",3:"Mar",4:"Abr",5:"May",6:"Jun",7:"Jul",8:"Ago",9:"Sep",10:"Oct",11:"Nov",12:"Dic"};
   // Nombres tal como están en la hoja Base / Libro Azul
-  const DIM = {per:"Período",coord:"Coordinador/Jefe",clas:"Clasificacion Costo",rub:"Rubro Libro Azul",cat:"Categoria",act:"Actividad S4",ceco:"Centro de coste",cta:"Clase de coste",den:"Denom.clase de coste",mat:"Material",dmat:"Descripción material"};
+  const DIM = {per:"Período",coord:"Coordinador/Jefe",clas:"Clasificacion Costo",rub:"Rubro Libro Azul",cat:"Categoria",obj:"Objeto",act:"Actividad S4",ceco:"Centro de coste",cta:"Clase de coste",den:"Denom.clase de coste",mat:"Material",dmat:"Descripción material"};
   // Columnas de montos -> encabezado del Libro Azul
   const MED = [["Val/Mon.so.CO","Real"],["Flexible $","Flexible"],["R - F","R - F"],["Plan Original USD","Original"],["R - O","R - O"]];
   const store = {get(k,d=""){try{return localStorage.getItem("la_"+k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem("la_"+k,v)}catch(e){}}};
