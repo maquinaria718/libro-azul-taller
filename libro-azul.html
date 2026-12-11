@@ -46,7 +46,7 @@
 </header>
 <div class="filters">
   <div id="fPrin" style="display:contents"></div>
-  <div class="fbtns"><button class="btn g sm" id="bDef" title="Vuelve a los filtros que tiene el Libro Azul en el Excel">Filtros del Excel</button><button class="btn g sm" id="bTodo">Quitar filtros</button></div>
+  <div class="fbtns"><button class="btn n sm" id="bFull" type="button" onclick="pantalla()">Pantalla completa</button><button class="btn g sm" id="bDef" title="Vuelve a los filtros que tiene el Libro Azul en el Excel">Filtros del Excel</button><button class="btn g sm" id="bTodo">Quitar filtros</button></div>
 </div>
 <main>
   <div>
@@ -94,5 +94,6 @@
   LA.vigilar(()=>{armar();pintar()});
 })();
 </script>
+<script>function pantalla(){const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen()}document.addEventListener("fullscreenchange",()=>{const b=document.getElementById("bFull");if(b)b.textContent=document.fullscreenElement?"Salir de pantalla completa":"Pantalla completa"});</script>
 </body>
 </html>
