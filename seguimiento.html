@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seguimiento · Libro Azul Taller 26-27</title>
-<style>th.srt{cursor:pointer;user-select:none}th.srt:hover{color:var(--orange)}.tbl tr.clk2{cursor:pointer}.tbl tr.clk2:hover td{background:#FFF8F3}.tog{display:inline-block;width:16px;color:var(--orange);font-weight:900}.tbl tr.mh td{background:#F4F6F7;color:var(--gray);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:6px 12px}.tbl tr.mr td{font-size:13px;background:#FCFCFC;padding:6px 12px}</style>
+<style>th.srt{cursor:pointer;user-select:none}th.srt:hover{color:var(--orange)}.tbl tr.clk2{cursor:pointer}.tbl tr.clk2:hover td{background:#FFF8F3}.tog{display:inline-block;width:16px;color:var(--orange);font-weight:900}.tbl tr.mh td{background:#F4F6F7;color:var(--gray);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:6px 12px}.tbl tr.mr td{font-size:13px;background:#FCFCFC;padding:6px 12px}.tbl tr.cat td{font-weight:700;background:#EEF1F4}</style>
 <link rel="icon" href="assets/logo-blanco.png">
 <link rel="stylesheet" href="assets/app.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -39,7 +39,7 @@
   </section>
   <section class="card" id="secDet">
     <h2><span class="chev">»</span>Detalle <span id="detRub" style="color:var(--orange)"></span></h2>
-    <p class="hint"><a href="#" id="clr">Ver todas las categorías</a> · <button class="btn g sm" id="bCols" type="button">+ Más columnas</button> · Clic en ▸ para ver Código SAP y Descripción material · <input type="search" id="fBus" placeholder="Buscar" style="height:30px;width:340px;padding:0 10px;border:1px solid var(--line);border-radius:4px"></p>
+    <p class="hint"><a href="#" id="clr">Ver todas las categorías</a> · <button class="btn g sm" id="bCols" type="button">+ Expandir todo</button> · Clic en ▸ para ver los materiales de cada Categoría (un comentario por material) · <input type="search" id="fBus" placeholder="Buscar" style="height:30px;width:340px;padding:0 10px;border:1px solid var(--line);border-radius:4px"></p>
     <div class="wrap tall"><table class="tbl" id="tDet"></table></div>
   </section>
 </main>
@@ -63,27 +63,24 @@
 <script>
 (async function(){
   const {$,esc,money,cls,store}=LA;
-  const CAMPOS=["Clave","Nivel","Período","Coordinador/Jefe","Rubro Libro Azul","Centro de coste","Clase de coste","Denom.clase de coste","Real","Flexible","R - F","Comentario","Autor","Fecha"];
+  const CAMPOS=["Clave","Nivel","Período","Coordinador/Jefe","Rubro Libro Azul","Centro de coste","Clase de coste","Denom.clase de coste","Real","Flexible","R - F","Comentario","Autor","Fecha","Material","Descripción material"];
   let F,COM=new Map(),RUB=null,EDIT=null,MATS=new Map(),ABIERTOS=new Set();
   /* ---- detalle de "qué es" (data/detalle.csv: material, texto de pedido, proveedor) ---- */
   let DET=[],CAT=new Map();
   async function cargarCat(){try{CAT=new Map();LA.parseCsv(await LA.txt("data/categorias.csv")).forEach(r=>{const c=(r["CAT"]||"").trim().toUpperCase(),d=r["Descripción categoría"]||"",k=(r["Categoria"]||"").trim().toUpperCase();if(c)CAT.set(c,d);if(k&&!CAT.has(k))CAT.set(k,d)})}catch(e){}}
   const desc=o=>CAT.get(String(o||"").split("/")[0].trim().toUpperCase())||"";
-  async function cargarDetalle(){try{DET=LA.parseCsv(await LA.txt("data/detalle.csv")).map(r=>({per:String(parseInt(r["Período"],10)),ceco:(r["Centro de coste"]||"").trim(),cta:(r["Clase de coste"]||"").trim(),mat:(r["Material"]||"").trim(),dmat:(r["Descripción material"]||"").trim(),ped:(r["Texto de pedido"]||"").trim(),prov:(r["Denominación"]||"").trim(),cab:(r["Texto cab.documento"]||"").trim(),real:+r["Real"]||0,flex:+r["Flexible"]||0}))}catch(e){DET=[]}}
-  function itemsPorCuenta(){
+  async function cargarDetalle(){try{DET=LA.parseCsv(await LA.txt("data/detalle.csv")).map(r=>({per:String(parseInt(r["Período"],10)),ceco:(r["Centro de coste"]||"").trim(),cta:(r["Clase de coste"]||"").trim(),mat:(r["Material"]||"").trim(),dmat:(r["Descripción material"]||"").trim(),ped:(r["Texto de pedido"]||"").trim(),prov:(r["Denominación"]||"").trim(),cab:(r["Texto cab.documento"]||"").trim(),real:+r["Real"]||0,flex:+r["Flexible"]||0,cant:+(r["Cantidad"]??r["Cantidad total reg."])||0}))}catch(e){DET=[]}}
+  /* materiales por Categoría (Centro de coste); solo de las Clases de coste que pasan los filtros */
+  function materialesPorCeco(pares){
     const pers=new Set(F.sel("per")),m=new Map();
-    for(const r of DET){if(!pers.has(r.per))continue;
-      let tipo,cod,desc;
-      if(r.mat||r.dmat){tipo="Material";cod=r.mat;desc=r.dmat}
-      else if(r.ped){tipo="Texto de pedido";cod="";desc=r.ped}
-      else if(r.prov){tipo="Denominación";cod="";desc=r.prov}
-      else if(r.cab){tipo="Texto cab.documento";cod="";desc=r.cab}
-      else continue;
-      const kk=r.ceco+"\u0001"+r.cta,ki=tipo+"\u0001"+cod+"\u0001"+desc+"\u0001"+r.prov;
-      if(!m.has(kk))m.set(kk,new Map());const g=m.get(kk);
-      if(!g.has(ki))g.set(ki,{tipo,cod,desc,prov:tipo==="Denominación"?"":r.prov,real:0,flex:0});
-      const o=g.get(ki);o.real+=r.real;o.flex+=r.flex;}
-    const out=new Map();for(const [k,g] of m){out.set(k,[...g.values()].filter(o=>Math.abs(o.real)>0.5||Math.abs(o.flex)>0.5).sort((a,b)=>b.real-a.real))}
+    for(const r of DET){if(!pers.has(r.per)||!pares.has(r.ceco+"\u0001"+r.cta))continue;
+      let cod=r.mat,de=r.dmat;
+      if(!cod&&!de)de=r.ped||r.prov||r.cab||"(sin material)";
+      const ki=cod+"\u0001"+de;
+      if(!m.has(r.ceco))m.set(r.ceco,new Map());const g=m.get(r.ceco);
+      if(!g.has(ki))g.set(ki,{cod,desc:de,cant:0,real:0,flex:0});
+      const o=g.get(ki);o.cant+=r.cant;o.real+=r.real;o.flex+=r.flex;}
+    const out=new Map();for(const [k,g] of m){out.set(k,[...g.values()].filter(o=>Math.abs(o.real)>0.5||Math.abs(o.flex)>0.5||Math.abs(o.cant)>0).map(o=>(o.d=o.real-o.flex,o)).sort((a,b)=>b.d-a.d))}
     return out;
   }
   try{await LA.cargar()}catch(e){$("tGen").innerHTML=`<tr><td class="empty">No pude leer los datos: ${esc(e.message)}</td></tr>`;return}
@@ -97,7 +94,8 @@
   }
   const txtSel=k=>F.todos(k)?"TODOS":F.sel(k).join("+");
   const kG=rub=>["G",txtSel("per"),txtSel("coord"),rub].join("|");
-  const kD=(ceco,cta)=>["D",txtSel("per"),ceco,cta].join("|");
+  const kM=(ceco,m)=>["M",txtSel("per"),ceco,m.cod||m.desc].join("|");
+  const cant=v=>Math.abs(v)>0?v.toLocaleString("es-GT",{maximumFractionDigits:2}):"";
 
   function celda(k,d,ctx){
     const c=COM.get(k),j=esc(JSON.stringify(ctx));
@@ -111,83 +109,84 @@
   const ORD={gen:{c:"dif",dir:-1},det:{c:"dif",dir:-1}};
   function ordenar(arr,o,val){return arr.sort((a,b)=>{const x=val(a,o.c),y=val(b,o.c);return (typeof x==="string"?String(x).localeCompare(String(y),"es",{numeric:true}):x-y)*o.dir})}
   function th(t,key,cual,cls){const o=ORD[cual],a=o.c===key?(o.dir<0?" ▼":" ▲"):"";return `<th class="srt ${cls||""}" data-s="${cual}" data-c="${key}">${t}${a}</th>`}
-  let MASCOL=false;
+  let TODO=false;
   function pintar(){
     const fx=fijos(),rows=LA.BASE.filter(r=>F.pasa(r)&&fx(r)),pend=$("fPend").checked,blank=$("fBlank").checked;
     const vivo=g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5;
-    const genT=LA.agrupar(rows,r=>r.obj).filter(vivo);
-    const gen=genT.filter(g=>blank||g.ref.obj);
-    const det=LA.agrupar(rows,r=>r.ceco+"\u0001"+r.cta).filter(vivo);
+    const genT=LA.agrupar(rows,r=>r.ceco).filter(vivo);
+    const gen=genT.filter(g=>blank||g.ref.ceco);
+    const pares=new Set(rows.map(r=>r.ceco+"\u0001"+r.cta));
+    MATS=materialesPorCeco(pares);
+    const allM=[...MATS.entries()].flatMap(([ce,l])=>l.map(m=>[ce,m]));
     const tot=genT.reduce((a,g)=>{a.r+=g.v[iR()];a.f+=g.v[iF()];a.d+=dif(g.v);return a},{r:0,f:0,d:0});
-    const sg=gen.filter(g=>dif(g.v)>0.5),sd=det.filter(g=>dif(g.v)>0.5);
-    const cg=sg.filter(g=>COM.get(kG(g.ref.obj))?.Comentario).length,cd=sd.filter(g=>COM.get(kD(g.ref.ceco,g.ref.cta))?.Comentario).length;
-    const ahorro=det.filter(g=>dif(g.v)<-0.5).reduce((a,g)=>a+dif(g.v),0),sobre=sd.reduce((a,g)=>a+dif(g.v),0);
+    const sg=gen.filter(g=>dif(g.v)>0.5),sm=allM.filter(([ce,m])=>m.d>0.5);
+    const cg=sg.filter(g=>COM.get(kG(g.ref.ceco))?.Comentario).length,cm=sm.filter(([ce,m])=>COM.get(kM(ce,m))?.Comentario).length;
+    const ahorro=genT.filter(g=>dif(g.v)<-0.5).reduce((a,g)=>a+dif(g.v),0),sobre=sg.reduce((a,g)=>a+dif(g.v),0);
     $("kpis").innerHTML=[
       ["Real",money(tot.r),"",""],["Flexible",money(tot.f),"",""],
       ["Diferencia",`<span class="${cls(tot.d)}">${money(tot.d)}</span>`,`Sobregiros <span class="pos">${money(sobre)}</span> · Ahorros <span class="neg">${money(ahorro)}</span>`,"o"],
-      ["Sobregiros",`${sg.length} <small style="font-size:14px">categorías</small>`,`${sd.length} Centro de coste / Clase de coste`,"o"],
-      ["Comentados",`${cg+cd} / ${sg.length+sd.length}`,`Pendientes: ${(sg.length-cg)+(sd.length-cd)}`,""]
+      ["Sobregiros",`${sg.length} <small style="font-size:14px">categorías</small>`,`${sm.length} materiales`,"o"],
+      ["Comentados",`${cg+cm} / ${sg.length+sm.length}`,`Pendientes: ${(sg.length-cg)+(sm.length-cm)}`,""]
     ].map(([l,v,s,c])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
-    // general
-    const vG=(g,c)=>c==="cat"?(g.ref.obj||""):c==="desc"?desc(g.ref.obj):c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
+    // general (Categoría = Centro de coste de R-O-F)
+    const vG=(g,c)=>c==="cat"?(g.ref.ceco||""):c==="desc"?desc(g.ref.ceco):c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
     ordenar(gen,ORD.gen,vG);
     let h=`<thead><tr>${th("Categoría","cat","gen","t")}${th("Descripción","desc","gen","t")}${th("Real","real","gen")}${th("Flexible","flex","gen")}${th("Diferencia","dif","gen")}<th>Estado</th><th class="t">Comentario</th></tr></thead><tbody>`;
-    gen.forEach(g=>{const d=dif(g.v),k=kG(g.ref.obj);if(pend&&!(d>0.5&&!COM.get(k)?.Comentario))return;
-      h+=`<tr class="clk${RUB===g.ref.obj?" sel":""}" data-r="${esc(g.ref.obj)}"><td class="t">${esc(g.ref.obj||"(blank)")}</td><td class="t">${esc(desc(g.ref.obj))}</td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(d)}">${money(d)}</td><td>${d>0.5?'<span class="tag r">Sobregiro</span>':(d<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,d,{nivel:"General",rub:g.ref.obj,real:g.v[iR()],flex:g.v[iF()],d})}</tr>`});
+    gen.forEach(g=>{const d=dif(g.v),k=kG(g.ref.ceco);if(pend&&!(d>0.5&&!COM.get(k)?.Comentario))return;
+      h+=`<tr class="clk${RUB===g.ref.ceco?" sel":""}" data-r="${esc(g.ref.ceco)}"><td class="t">${esc(g.ref.ceco||"(blank)")}</td><td class="t">${esc(desc(g.ref.ceco))}</td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(d)}">${money(d)}</td><td>${d>0.5?'<span class="tag r">Sobregiro</span>':(d<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,d,{nivel:"General",rub:g.ref.ceco,real:g.v[iR()],flex:g.v[iF()],d})}</tr>`});
     h+=`<tr class="gt"><td class="t" colspan="2">Grand Total</td><td>${money(tot.r)}</td><td>${money(tot.f)}</td><td class="${cls(tot.d)}">${money(tot.d)}</td><td></td><td></td></tr>`;
     $("tGen").innerHTML=h+"</tbody>";
-    // detalle
+    // detalle: Categoría con sus materiales (▸ para expandir)
     const q=$("fBus").value.trim().toLowerCase();
-    const base=rows.filter(r=>RUB===null||r.obj===RUB);
-    const dr=LA.agrupar(base,r=>r.ceco+"\u0001"+r.cta).filter(vivo).filter(g=>blank||(g.ref.ceco&&g.ref.rub));
-    const vD=(g,c)=>c==="ceco"?g.ref.ceco:c==="cta"?g.ref.cta:c==="den"?g.ref.den:c==="rub"?g.ref.rub:c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
+    const base=rows.filter(r=>RUB===null||r.ceco===RUB);
+    const dr=LA.agrupar(base,r=>r.ceco).filter(vivo).filter(g=>blank||g.ref.ceco);
+    const vD=(g,c)=>c==="ceco"?g.ref.ceco:c==="desc"?desc(g.ref.ceco):c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
     ordenar(dr,ORD.det,vD);
-    MATS=itemsPorCuenta();
     $("detRub").textContent=RUB!==null?"· "+(RUB||"(blank)"):"";
-    const extra=MASCOL?`${th("Clase de coste","cta","det","t")}${th("Denom.clase de coste","den","det","t")}${th("Rubro Libro Azul","rub","det","t")}`:"";
-    const nc=MASCOL?9:6;
-    let d=`<thead><tr>${th("Centro de coste","ceco","det","t")}${extra}${th("Real","real","det")}${th("Flexible","flex","det")}${th("Diferencia","dif","det")}<th>Estado</th><th class="t">Comentario</th></tr></thead><tbody>`;let n=0;
-    dr.forEach(g=>{const r=g.ref,x=dif(g.v),k=kD(r.ceco,r.cta),c=COM.get(k);
-      if(pend&&!(x>0.5&&!c?.Comentario))return;
-      if(q&&!(r.ceco+" "+r.cta+" "+r.den+" "+r.rub+" "+(c?.Comentario||"")+" "+(MATS.get(r.ceco+"\u0001"+r.cta)||[]).map(m=>m.cod+" "+m.desc+" "+m.prov).join(" ")).toLowerCase().includes(q))return;
+    const NC=8;
+    let d=`<thead><tr>${th("Categoría / Código SAP","ceco","det","t")}${th("Descripción","desc","det","t")}<th>Cantidad</th>${th("Real","real","det")}${th("Flexible","flex","det")}${th("Diferencia","dif","det")}<th>Estado</th><th class="t">Comentario</th></tr></thead><tbody>`;let n=0;
+    dr.forEach(g=>{const r=g.ref,x=dif(g.v);
+      let mats=MATS.get(r.ceco)||[];
+      if(pend)mats=mats.filter(m=>m.d>0.5&&!COM.get(kM(r.ceco,m))?.Comentario);
+      if(q){const enCat=(r.ceco+" "+desc(r.ceco)).toLowerCase().includes(q);
+        if(!enCat)mats=mats.filter(m=>(m.cod+" "+m.desc+" "+(COM.get(kM(r.ceco,m))?.Comentario||"")).toLowerCase().includes(q));
+        if(!enCat&&!mats.length)return}
+      if(pend&&!mats.length)return;
       if(++n>1500)return;
-      const kk=r.ceco+"\u0001"+r.cta,mats=MATS.get(kk)||[],abierto=ABIERTOS.has(kk);
-      const ex=MASCOL?`<td class="t">${esc(r.cta)}</td><td class="t">${esc(r.den)}</td><td class="t">${esc(r.rub)}</td>`:"";
-      d+=`<tr class="${mats.length?"clk2":""}" data-kk="${esc(kk)}" title="${esc(r.cta+" · "+r.den+" · "+r.rub)}"><td class="t">${mats.length?`<span class="tog">${abierto?"▾":"▸"}</span>`:""}${esc(r.ceco)}${MASCOL?"":`<div style="font-size:11px;color:var(--gray)">${esc(r.cta)} · ${esc(r.den)}</div>`}</td>${ex}<td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(x)}">${money(x)}</td><td>${x>0.5?'<span class="tag r">Sobregiro</span>':(x<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,x,{nivel:"Detalle",rub:r.rub,ceco:r.ceco,cta:r.cta,den:r.den,coord:r.coord,real:g.v[iR()],flex:g.v[iF()],d:x})}</tr>`;
-      if(abierto&&mats.length){const hayF=mats.some(m=>Math.abs(m.flex)>0.5),sp=MASCOL?3:0;
-        d+=`<tr class="mh"><td class="t">Código SAP</td><td class="t" colspan="${1+sp}">Descripción material</td><td>Real</td><td>${hayF?"Flexible":""}</td><td class="t" colspan="2">Proveedor / Denominación</td></tr>`;
-        mats.forEach(m=>{d+=`<tr class="mr"><td class="t">${esc(m.cod)}</td><td class="t" colspan="${1+sp}">${esc(m.desc)}</td><td>${money(m.real)}</td><td>${hayF?money(m.flex):""}</td><td class="t" colspan="2">${esc(m.prov)}</td></tr>`})}
+      const abierto=TODO||ABIERTOS.has(r.ceco)||((q||pend)&&mats.length>0);
+      d+=`<tr class="cat ${mats.length?"clk2":""}" data-kk="${esc(r.ceco)}"><td class="t">${mats.length?`<span class="tog">${abierto?"▾":"▸"}</span>`:'<span class="tog"></span>'}${esc(r.ceco)}</td><td class="t">${esc(desc(r.ceco))}</td><td></td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(x)}">${money(x)}</td><td>${x>0.5?'<span class="tag r">Sobregiro</span>':(x<-0.5?'<span class="tag g">Ahorro</span>':"")}</td><td class="cm"></td></tr>`;
+      if(abierto)mats.forEach(m=>{const k=kM(r.ceco,m);
+        d+=`<tr class="mr"><td class="t" style="padding-left:30px">${esc(m.cod)}</td><td class="t">${esc(m.desc)}</td><td>${cant(m.cant)}</td><td>${money(m.real)}</td><td>${money(m.flex)}</td><td class="${cls(m.d)}">${money(m.d)}</td><td>${m.d>0.5?'<span class="tag r">Sobregiro</span>':(m.d<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,m.d,{nivel:"Material",rub:"",ceco:r.ceco,mat:m.cod,dmat:m.desc,real:m.real,flex:m.flex,d:m.d})}</tr>`});
     });
-    if(!n)d+=`<tr><td class="empty" colspan="${nc}">Sin filas para estos filtros.</td></tr>`;
-    if(n>1500)d+=`<tr><td class="t" colspan="${nc}" style="color:var(--gray)">Mostrando 1,500 de ${n}. Usa los filtros o el buscador.</td></tr>`;
+    if(!n)d+=`<tr><td class="empty" colspan="${NC}">Sin filas para estos filtros.</td></tr>`;
+    if(n>1500)d+=`<tr><td class="t" colspan="${NC}" style="color:var(--gray)">Mostrando 1,500 de ${n}. Usa los filtros o el buscador.</td></tr>`;
     $("tDet").innerHTML=d+"</tbody>";
-    $("bCols").textContent=MASCOL?"− Menos columnas":"+ Más columnas";
+    $("bCols").textContent=TODO?"− Contraer todo":"+ Expandir todo";
   }
-
   /* ---- eventos ---- */
   document.addEventListener("click",e=>{
     const hs=e.target.closest("th.srt");if(hs){const o=ORD[hs.dataset.s],c=hs.dataset.c;if(o.c===c)o.dir=-o.dir;else{o.c=c;o.dir=(c==="real"||c==="flex"||c==="dif")?-1:1}pintar();return}
     const b=e.target.closest(".cm button");if(b){e.stopPropagation();abrir(b.dataset.k,JSON.parse(b.dataset.c));return}
-    const t2=e.target.closest("tr.clk2");if(t2){const kk=t2.dataset.kk;ABIERTOS.has(kk)?ABIERTOS.delete(kk):ABIERTOS.add(kk);pintar();return}
+    const t2=e.target.closest("tr.clk2");if(t2){const kk=t2.dataset.kk;if(TODO){TODO=false;MATS.forEach((l,k)=>ABIERTOS.add(k))}ABIERTOS.has(kk)?ABIERTOS.delete(kk):ABIERTOS.add(kk);pintar();return}
     const tr=e.target.closest("tr.clk");if(tr){RUB=RUB===tr.dataset.r?null:tr.dataset.r;pintar();if(RUB!==null)$("secDet").scrollIntoView({behavior:"smooth"})}
   });
   function abrir(k,c){
     if(!store.get("tok")||!store.get("nom")){LA.toast("Primero registra tu nombre y token en Mi usuario");cfg();return}
     EDIT={k,c};
-    $("mT").textContent=c.nivel==="General"?"Comentario general · "+(c.rub||"(blank)")+(desc(c.rub)?" · "+desc(c.rub):""):"Comentario detalle · "+c.ceco+" · "+c.cta;
+    $("mT").textContent=c.nivel==="General"?"Comentario general · "+(c.rub||"(blank)")+(desc(c.rub)?" · "+desc(c.rub):""):"Comentario material · "+c.ceco+" · "+[c.mat,c.dmat].filter(Boolean).join(" · ");
     $("mC").innerHTML=`Período: <b>${esc(txtSel("per")==="TODOS"?"(Todos)":F.sel("per").join(", "))}</b> · Coordinador/Jefe: <b>${esc(c.coord||(txtSel("coord")==="TODOS"?"(Todos)":F.sel("coord").join(", ")))}</b>${c.den?" · "+esc(c.den):""}<br>Real ${money(c.real)} · Flexible ${money(c.flex)} · R - F <b class="pos">${money(c.d)}</b>`;
     $("mX").value=COM.get(k)?.Comentario||"";$("mM").textContent="";$("ov").classList.add("on");setTimeout(()=>$("mX").focus(),50);
   }
   $("mN").onclick=()=>$("ov").classList.remove("on");
   $("mOk").onclick=async()=>{
     const t=$("mX").value.trim(),{k,c}=EDIT;$("mOk").disabled=true;$("mM").textContent="Guardando…";
-    const fila={"Clave":k,"Nivel":c.nivel,"Período":txtSel("per"),"Coordinador/Jefe":c.coord||txtSel("coord"),"Rubro Libro Azul":c.rub,"Centro de coste":c.ceco||"","Clase de coste":c.cta||"","Denom.clase de coste":c.den||"","Real":c.real.toFixed(2),"Flexible":c.flex.toFixed(2),"R - F":c.d.toFixed(2),"Comentario":t,"Autor":store.get("nom"),"Fecha":new Date().toISOString()};
+    const fila={"Clave":k,"Nivel":c.nivel,"Período":txtSel("per"),"Coordinador/Jefe":c.coord||txtSel("coord"),"Rubro Libro Azul":c.rub,"Centro de coste":c.ceco||"","Clase de coste":c.cta||"","Denom.clase de coste":c.den||"","Real":c.real.toFixed(2),"Flexible":c.flex.toFixed(2),"R - F":c.d.toFixed(2),"Comentario":t,"Autor":store.get("nom"),"Fecha":new Date().toISOString(),"Material":c.mat||"","Descripción material":c.dmat||""};
     try{
       for(let i=0;i<3;i++){
         const {sha,text}=await LA.ghLeer("data/comentarios.csv");const m=new Map();LA.parseCsv(text).forEach(r=>{if(r.Clave)m.set(r.Clave,r)});
         t?m.set(k,fila):m.delete(k);
         const csv="﻿"+Papa.unparse({fields:CAMPOS,data:[...m.values()].map(r=>CAMPOS.map(f=>r[f]??""))},{newline:"\n"})+"\n";
-        try{await LA.ghEscribir("data/comentarios.csv",csv,sha,`Comentario ${c.nivel}: ${c.rub}${c.ceco?" / "+c.ceco+" "+c.cta:""} (${store.get("nom")})`);COM=m;break}
+        try{await LA.ghEscribir("data/comentarios.csv",csv,sha,`Comentario ${c.nivel}: ${c.ceco||c.rub}${c.mat||c.dmat?" / "+(c.mat||c.dmat):""} (${store.get("nom")})`);COM=m;break}
         catch(e){if((e.status!==409&&e.status!==422)||i===2)throw e}
       }
       $("ov").classList.remove("on");LA.toast("Comentario guardado");pintar();
@@ -196,7 +195,7 @@
   function cfg(){$("cNom").value=store.get("nom");$("cTok").value=store.get("tok");const R=LA.repo();$("cRepo").value=R?R.o+"/"+R.r:"";$("cRepo").disabled=location.hostname.endsWith(".github.io");$("drw").classList.add("on")}
   $("bCfg").onclick=cfg;$("cX").onclick=()=>$("drw").classList.remove("on");
   $("cOk").onclick=async()=>{store.set("nom",$("cNom").value.trim());store.set("tok",$("cTok").value.trim());if(!$("cRepo").disabled)store.set("repo",$("cRepo").value.trim());$("drw").classList.remove("on");LA.toast("Guardado");await leerComentarios();pintar()};
-  $("fPend").onchange=pintar;$("fBlank").onchange=pintar;$("bCols").onclick=()=>{MASCOL=!MASCOL;pintar()};$("fBus").oninput=pintar;$("clr").onclick=e=>{e.preventDefault();RUB=null;pintar()};
+  $("fPend").onchange=pintar;$("fBlank").onchange=pintar;$("bCols").onclick=()=>{TODO=!TODO;if(!TODO)ABIERTOS.clear();pintar()};$("fBus").oninput=pintar;$("clr").onclick=e=>{e.preventDefault();RUB=null;pintar()};
   $("bCsv").onclick=()=>{const csv="﻿"+Papa.unparse({fields:CAMPOS,data:[...COM.values()].map(r=>CAMPOS.map(f=>r[f]??""))});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="comentarios.csv";a.click()};
 
   function armar(){F=LA.crearFiltros("fSeg",["per","coord","rub"],pintar,{defaults:{"Período":LA.perConReal()}});const c=store.get("coord");}
