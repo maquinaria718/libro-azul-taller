@@ -2,10 +2,10 @@
 // Pégalo en Excel: Automatizar > Nuevo script > borra todo > pega esto > Guardar como "Guardar comentarios".
 async function main(workbook: ExcelScript.Workbook) {
   const cfg = workbook.getWorksheet("Configuracion");
-  const token = String(cfg.getRange("B4").getValue()).trim();
-  const autor = String(cfg.getRange("B5").getValue()).trim() || "Excel";
-  const repo = String(cfg.getRange("B6").getValue()).trim() || "maquinaria718/libro-azul-taller";
-  if (!token) { console.log("Falta el token de GitHub en Configuracion!B4."); return; }
+  const token = String(cfg.getRange("B5").getValue()).trim();
+  const autor = String(cfg.getRange("B3").getValue()).trim() || "Excel";
+  const repo = String(cfg.getRange("B4").getValue()).trim() || "maquinaria718/libro-azul-taller";
+  if (!token) { console.log("Falta el token de GitHub en Configuracion!B5."); return; }
 
   const CAMPOS = ["Clave", "Nivel", "Período", "Coordinador/Jefe", "Rubro Libro Azul", "Centro de coste", "Clase de coste",
     "Denom.clase de coste", "Real", "Flexible", "R - F", "Comentario", "Autor", "Fecha", "Material", "Descripción material"];
@@ -14,7 +14,7 @@ async function main(workbook: ExcelScript.Workbook) {
   // 1) Cambios: filas donde Comentario es distinto de lo que vino de la web
   type Cambio = { fila: { [k: string]: string }, tabla: ExcelScript.Table, i: number, texto: string };
   const cambios: Cambio[] = [];
-  for (const nombre of ["General", "Detalle"]) {
+  for (const nombre of ["SegGeneral", "SegDetalle"]) {
     const t = workbook.getTable(nombre);
     if (!t) continue;
     const head = t.getHeaderRowRange().getValues()[0].map(v => String(v));

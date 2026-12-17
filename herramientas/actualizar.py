@@ -99,3 +99,37 @@ meta = {'archivo': os.environ.get('NOMBRE', os.path.basename(src)), 'corte': cor
         'autor': 'Claude', 'filas': len(base)}
 json.dump(meta, open(f'{out}/meta.json', 'w', encoding='utf-8'), ensure_ascii=False)
 print(json.dumps(meta, ensure_ascii=False)); print({k: {a: len(b) for a, b in v.items()} for k, v in filtros.items()})
+
+# 5) Datos completos para el Excel (comprimidos): Base con todas las columnas, Detalle completo y catálogos
+import gzip
+ex = f'{out}/excel'; os.makedirs(ex, exist_ok=True); os.makedirs(f'{ex}/catalogos', exist_ok=True)
+dimsR = ['Centro de coste', 'Clase de coste', 'Denom.clase de coste', 'Período', 'Origen Datos', 'CeCo-Cuenta', 'Objeto']
+dimsK = ['Sociedad', 'CUENTA S4 HANA', 'Tipo Cat', 'Categoria', 'Actividad S4', 'Clasificacion Costo', 'Zcta', 'Rubro Libro Azul', 'Proceso/Departamento', 'Coordinador/Jefe', 'Supervisor', 'Familia Maq.', 'Denom. Cuenta contable', 'Column16', 'Maq.Fam']
+med = ['Cantidad total reg.', 'Val/Mon.so.CO', 'Cantidad total reg. Original Plan', 'Plan Original USD', 'Cant. Flex', 'Flexible $', 'Estandar UN', 'Estandar USD', 'HK Real',
+       'Cant. 21-22', 'Real 21-22 USD', 'Real 21-22 Q', 'Cant. 22-23', 'Real 22-23 USD', 'Real 22-23 Q', 'Cant. 23-24', 'Real 23-24 USD', 'Real 23-24 Q',
+       'Cant. 24-25', 'Real 24-25 USD', 'Real 24-25 Q', 'Cant. 25-26', 'Real 25-26 USD', 'Real 25-26 Q']
+q = lambda x: '"' + x + '"'
+sel = ', '.join([f'r.{q(d)}' for d in dimsR] + [f'k.{q(d)}' for d in dimsK] + [f'sum(r.{q(m)}) {q(m)}' for m in med]
+               + ['coalesce(sum(r."Val/Mon.so.CO"),0)-coalesce(sum(r."Flexible $"),0) "R - F"', 'coalesce(sum(r."Val/Mon.so.CO"),0)-coalesce(sum(r."Plan Original USD"),0) "R - O"'])
+hav = '+'.join(f'coalesce(sum(abs(r.{q(m)})),0)' for m in med)
+bc = c.execute(f'select {sel} from r left join k on r."CeCo-Cuenta" = k."CeCo-Cuenta" group by all having {hav} > 0.004 order by 1,2,4').fetchdf()
+with gzip.open(f'{ex}/base_completa.csv.gz', 'wt', encoding='utf-8', newline='') as fh: bc.to_csv(fh, index=False, float_format='%.4f', lineterminator='\n')
+print('base completa', len(bc))
+dc = c.execute('''select "Período", "Centro de coste", "Clase de coste", "Material", "Descripción material", "Texto de pedido", "Denominación", "Texto cab.documento",
+       sum("Val/Mon.so.CO") "Real", sum("Flexible $") "Flexible", sum("Cantidad total reg.") "Cantidad"
+from r where "Val/Mon.so.CO" is not null or "Flexible $" is not null
+group by all
+having abs(coalesce(sum("Val/Mon.so.CO"),0))+abs(coalesce(sum("Flexible $"),0))+abs(coalesce(sum("Cantidad total reg."),0)) > 0.004
+order by 1,2,3,4''').fetchdf()
+with gzip.open(f'{ex}/detalle_completo.csv.gz', 'wt', encoding='utf-8', newline='') as fh: dc.to_csv(fh, index=False, float_format='%.4f', lineterminator='\n')
+print('detalle completo', len(dc))
+import glob as _g
+for p in sorted(_g.glob(f'{pq_dir}/*.parquet')):
+    n = os.path.basename(p)[:-8]
+    if n == 'R-O-F': continue
+    d = pd.read_parquet(p)
+    for col in d.columns:
+        if str(d[col].dtype).startswith('datetime'): d[col] = d[col].dt.strftime('%Y-%m-%d')
+    qn = 'Cat' + ''.join(w.capitalize() for w in n.replace('ó', 'o').split())
+    with gzip.open(f'{ex}/catalogos/{qn}.csv.gz', 'wt', encoding='utf-8', newline='') as fh: d.to_csv(fh, index=False, lineterminator='\n')
+print('catalogos ok')

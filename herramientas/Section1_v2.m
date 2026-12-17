@@ -11,6 +11,13 @@ shared fnCsv = (archivo as text) as table =>
     in
         h;
 
+shared fnCsvGz = (archivo as text) as table =>
+    let
+        t = Csv.Document(Binary.Decompress(fnWeb(archivo), Compression.GZip), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+        h = Table.PromoteHeaders(t, [PromoteAllScalars = true])
+    in
+        h;
+
 shared fnNum = (t as table, cols as list) as table =>
     Table.TransformColumnTypes(t, List.Transform(List.Intersect({cols, Table.ColumnNames(t)}), each {_, type number}), "en-US");
 
@@ -18,19 +25,21 @@ shared fnTxt = (x) as text => if x = null then "" else Text.Trim(Text.From(x));
 
 shared OrdenPer = {"11", "12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"};
 
-shared Base = let
-        s = fnCsv("base.csv"),
-        n = fnNum(s, {"Val/Mon.so.CO", "Flexible $", "R - F", "Plan Original USD", "R - O", "Real 21-22 USD", "Real 22-23 USD", "Real 23-24 USD", "Real 24-25 USD", "Real 25-26 USD"})
+shared BaseLibroAzul = let
+        s = fnCsvGz("excel/base_completa.csv.gz"),
+        n = fnNum(s, {"Cantidad total reg.", "Val/Mon.so.CO", "Cantidad total reg. Original Plan", "Plan Original USD", "Cant. Flex", "Flexible $", "Estandar UN", "Estandar USD", "HK Real",
+                      "Cant. 21-22", "Real 21-22 USD", "Real 21-22 Q", "Cant. 22-23", "Real 22-23 USD", "Real 22-23 Q", "Cant. 23-24", "Real 23-24 USD", "Real 23-24 Q",
+                      "Cant. 24-25", "Real 24-25 USD", "Real 24-25 Q", "Cant. 25-26", "Real 25-26 USD", "Real 25-26 Q", "R - F", "R - O"})
     in
         n;
 
-shared Materiales = let
-        s = fnCsv("detalle.csv"),
+shared DetalleLibroAzul = let
+        s = fnCsvGz("excel/detalle_completo.csv.gz"),
         n = fnNum(s, {"Real", "Flexible", "Cantidad"})
     in
         n;
 
-shared Categorias = fnCsv("categorias.csv");
+shared CategoriasLA = fnCsv("categorias.csv");
 
 shared Comentarios = let
         s = fnCsv("comentarios.csv"),
@@ -59,8 +68,8 @@ shared Param = let
 
 shared PerSel = let
         p = Record.FieldOrDefault(Param, "Período", ""),
-        todos = List.Select(OrdenPer, (x) => List.Contains(List.Distinct(Base[Período]), x)),
-        g = Table.Group(Table.SelectRows(Base, each [#"Val/Mon.so.CO"] <> null), {"Período"}, {{"s", each List.Sum(List.Transform([#"Val/Mon.so.CO"], Number.Abs)), type number}}),
+        todos = List.Select(OrdenPer, (x) => List.Contains(List.Distinct(BaseLibroAzul[Período]), x)),
+        g = Table.Group(Table.SelectRows(BaseLibroAzul, each [#"Val/Mon.so.CO"] <> null), {"Período"}, {{"s", each List.Sum(List.Transform([#"Val/Mon.so.CO"], Number.Abs)), type number}}),
         conReal = List.Select(OrdenPer, (x) => List.Contains(Table.SelectRows(g, each [s] > 0.5)[Período], x)),
         manual = List.Select(OrdenPer, (x) => List.Contains(List.Transform(Text.Split(p, ","), Text.Trim), x)),
         sel = if p = "" or p = "Con Real" then conReal else if p = "Todos" then todos else manual,
@@ -73,7 +82,7 @@ shared fnFiltrar = (conRubro as logical) as table =>
         usaExcel = Record.FieldOrDefault(Param, "Filtros del Excel", "Sí") <> "No",
         coord = Record.FieldOrDefault(Param, "Coordinador/Jefe", "(Todos)"),
         rub = Record.FieldOrDefault(Param, "Rubro Libro Azul", "(Todos)"),
-        b1 = Table.SelectRows(Base, each List.Contains(PerSel[Lista], [Período])),
+        b1 = Table.SelectRows(BaseLibroAzul, each List.Contains(PerSel[Lista], [Período])),
         campos = if usaExcel then List.Distinct(FiltrosExcel[Campo]) else {},
         campos2 = if coord <> "(Todos)" and coord <> "" then List.RemoveItems(campos, {"Coordinador/Jefe"}) else campos,
         b2 = List.Accumulate(campos2, b1, (t, c) =>
@@ -95,9 +104,9 @@ shared CoordTexto = let
 shared fnPrev = (nombre as text) as table =>
     try Table.SelectColumns(Excel.CurrentWorkbook(){[Name = nombre]}[Content], {"Clave", "Comentario", "ComentarioWeb"}) otherwise #table({"Clave", "Comentario", "ComentarioWeb"}, {});
 
-shared PrevGeneral = fnPrev("General");
+shared PrevGeneral = fnPrev("SegGeneral");
 
-shared PrevDetalle = fnPrev("Detalle");
+shared PrevDetalle = fnPrev("SegDetalle");
 
 shared fnComentarios = (tabla as table, prev0 as table) as table =>
     let
@@ -120,7 +129,7 @@ shared GeneralBase = let
                 {"Flexible", each List.Sum(List.RemoveNulls([#"Flexible $"])), type number}}),
         z = Table.TransformColumns(g, {{"Real", each if _ = null then 0 else _, type number}, {"Flexible", each if _ = null then 0 else _, type number}}),
         v = Table.SelectRows(z, each [Centro de coste] <> "" and (Number.Abs([Real]) > 0.5 or Number.Abs([Flexible]) > 0.5)),
-        cat = Table.Buffer(Table.Distinct(Table.SelectColumns(Categorias, {"CAT", "Descripción categoría"}), {"CAT"})),
+        cat = Table.Buffer(Table.Distinct(Table.SelectColumns(CategoriasLA, {"CAT", "Descripción categoría"}), {"CAT"})),
         j = Table.ExpandTableColumn(Table.NestedJoin(v, {"Centro de coste"}, cat, {"CAT"}, "C", JoinKind.LeftOuter), "C", {"Descripción categoría"}, {"Descripción"}),
         d = Table.AddColumn(j, "Diferencia", each [Real] - [Flexible], type number),
         e = Table.AddColumn(d, "Estado", each fnEstado([Diferencia]), type text),
@@ -129,7 +138,7 @@ shared GeneralBase = let
     in
         Table.Buffer(i);
 
-shared LibroAzul = let
+shared LibroAzulDatos = let
         b = fnFiltrar(false),
         medidas = {{"Real", "Val/Mon.so.CO"}, {"Flexible", "Flexible $"}, {"Original", "Plan Original USD"}, {"R 25-26", "Real 25-26 USD"}, {"R 24-25", "Real 24-25 USD"}, {"R 23-24", "Real 23-24 USD"}, {"R 22-23", "Real 22-23 USD"}, {"R 21-22", "Real 21-22 USD"}},
         agg = List.Transform(medidas, (m) => {m{0}, each List.Sum(List.RemoveNulls(Table.Column(_, m{1}))) ?? 0, type number}),
@@ -144,11 +153,15 @@ shared LibroAzul = let
         rf = Table.AddColumn(u, "R - F", each [Real] - [Flexible], type number),
         ro = Table.AddColumn(rf, "R - O", each [Real] - [Original], type number),
         r = Table.SelectColumns(ro, {"Clasificacion Costo", "Rubro Libro Azul", "Real", "Flexible", "R - F", "Original", "R - O", "R 25-26", "R 24-25", "R 23-24", "R 22-23", "R 21-22"}),
-        t = Table.TransformColumnTypes(r, {{"Clasificacion Costo", type text}, {"Rubro Libro Azul", type text}, {"Real", type number}, {"Flexible", type number}, {"Original", type number}, {"R 25-26", type number}, {"R 24-25", type number}, {"R 23-24", type number}, {"R 22-23", type number}, {"R 21-22", type number}})
+        t = Table.TransformColumnTypes(r, {{"Clasificacion Costo", type text}, {"Rubro Libro Azul", type text}, {"Real", type number}, {"Flexible", type number}, {"Original", type number}, {"R 25-26", type number}, {"R 24-25", type number}, {"R 23-24", type number}, {"R 22-23", type number}, {"R 21-22", type number}}),
+        m = Meta{0},
+        c1 = Table.AddColumn(t, "Corte", each m[Corte], type text),
+        c2 = Table.AddColumn(c1, "Archivo origen", each m[Archivo], type text),
+        c3 = Table.AddColumn(c2, "Fecha archivo", each try DateTimeZone.RemoveZone(DateTimeZone.FromText(m[Actualizado])) otherwise null, type datetime)
     in
-        t;
+        c3;
 
-shared General = let
+shared SegGeneral = let
         g = GeneralBase,
         k = Table.AddColumn(g, "Clave", each Text.Combine({"G", PerSel[Texto], CoordTexto, [Centro de coste]}, "|"), type text),
         r = Table.RenameColumns(Table.SelectColumns(k, {"Centro de coste", "Descripción", "Real", "Flexible", "Diferencia", "Estado", "Clave"}), {{"Centro de coste", "Categoría"}}),
@@ -156,12 +169,12 @@ shared General = let
     in
         Table.SelectColumns(c, {"Categoría", "Descripción", "Real", "Flexible", "Diferencia", "Estado", "Comentario", "ComentarioWeb", "Clave"});
 
-shared Detalle = let
+shared SegDetalle = let
         catSel = Record.FieldOrDefault(Param, "Categoría (Detalle)", "(Todas)"),
         cats = if catSel = "" or catSel = "(Todas)" then GeneralBase else Table.SelectRows(GeneralBase, each [Centro de coste] = catSel),
         b = fnFiltrar(true),
         pares = Table.Buffer(Table.Distinct(Table.SelectColumns(b, {"Centro de coste", "Clase de coste"}))),
-        m0 = Table.SelectRows(Materiales, each List.Contains(PerSel[Lista], [Período])),
+        m0 = Table.SelectRows(DetalleLibroAzul, each List.Contains(PerSel[Lista], [Período])),
         m1 = Table.Join(m0, {"Centro de coste", "Clase de coste"}, Table.RenameColumns(pares, {{"Centro de coste", "_ce"}, {"Clase de coste", "_cl"}}), {"_ce", "_cl"}, JoinKind.Inner),
         m2 = Table.Group(m1, {"Centro de coste", "Material", "Descripción material"}, {
                 {"Cantidad", each List.Sum(List.RemoveNulls([Cantidad])) ?? 0, type number},
@@ -186,10 +199,28 @@ shared Detalle = let
     in
         Table.SelectColumns(c, {"Categoría", "Nivel", "Código SAP", "Descripción", "Cantidad", "Real", "Flexible", "Diferencia", "Estado", "Comentario", "ComentarioWeb", "Clave"});
 
-shared ListaPeriodos = Table.FromColumns({{"Con Real", "Todos"} & List.Select(OrdenPer, (x) => List.Contains(List.Distinct(Base[Período]), x))}, {"Período"});
+shared ListaPeriodos = Table.FromColumns({{"Con Real", "Todos"} & List.Select(OrdenPer, (x) => List.Contains(List.Distinct(BaseLibroAzul[Período]), x))}, {"Período"});
 
-shared ListaCoordinadores = Table.FromColumns({{"(Todos)"} & List.Sort(List.Select(List.Distinct(Base[#"Coordinador/Jefe"]), each _ <> null and _ <> ""))}, {"Coordinador/Jefe"});
+shared ListaCoordinadores = Table.FromColumns({{"(Todos)"} & List.Sort(List.Select(List.Distinct(BaseLibroAzul[#"Coordinador/Jefe"]), each _ <> null and _ <> ""))}, {"Coordinador/Jefe"});
 
-shared ListaRubros = Table.FromColumns({{"(Todos)"} & List.Sort(List.Select(List.Distinct(Base[Rubro Libro Azul]), each _ <> null and _ <> ""))}, {"Rubro Libro Azul"});
+shared ListaRubros = Table.FromColumns({{"(Todos)"} & List.Sort(List.Select(List.Distinct(BaseLibroAzul[Rubro Libro Azul]), each _ <> null and _ <> ""))}, {"Rubro Libro Azul"});
 
 shared ListaCategorias = Table.FromColumns({{"(Todas)"} & GeneralBase[Centro de coste]}, {"Categoría"});
+
+shared CatClasificacion = fnCsvGz("excel/catalogos/CatClasificacion.csv.gz");
+
+shared CatCentrosDeCoste = fnCsvGz("excel/catalogos/CatCentrosDeCoste.csv.gz");
+
+shared CatClasesDeCoste = fnCsvGz("excel/catalogos/CatClasesDeCoste.csv.gz");
+
+shared CatOrdenesPm = fnCsvGz("excel/catalogos/CatOrdenesPm.csv.gz");
+
+shared CatGplan = fnCsvGz("excel/catalogos/CatGplan.csv.gz");
+
+shared CatTipoorden = fnCsvGz("excel/catalogos/CatTipoorden.csv.gz");
+
+shared CatCecosMaquinaria = fnCsvGz("excel/catalogos/CatCecosMaquinaria.csv.gz");
+
+shared CatClasificacionMateriales = fnCsvGz("excel/catalogos/CatClasificacionMateriales.csv.gz");
+
+shared CatListaEquipos = fnCsvGz("excel/catalogos/CatListaEquipos.csv.gz");
