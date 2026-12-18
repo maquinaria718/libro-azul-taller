@@ -479,3 +479,88 @@ GT0102NR39,Cabina P/Siembra Semi Mecanizada,NR39
 GT0102NR40,Mini Sembradora De Caña,NR40
 GT0101A001,GCIA. AGRICOLA,
 GT02020001,ADMON. TALLER,
+GT0101A090,Gretadura En Tanque De Combustible,A090
+GT0102ES01,Ca 3000-5000 Kg 2Wd,ES01
+GT0102ES08,Ca Volteo 10-12 M3,ES08
+GT0102ES13,Cab Usos Varios,ES13
+GT0102FS02,Cb Caña 91K-135K Kg,FS02
+GT0102LS02,Carg Front > 200Hp,LS02
+GT0102LS11,Retroexcavadora,LS11
+GT0102LS13,Excavad 151-200 Hp,LS13
+GT02020002,Implementos,0002
+GT02020003,Equipos De Arrastre,0003
+GT02020004,Vehiculos Livianos,0004
+GT02020005,Cabezales / Buses,0005
+GT02020006,Maq. Industrial,0006
+GT02020007,Maquinaria Agrícola,0007
+GT02020008,Electricidad / A.C.,0008
+GT02020009,Maquinado,0009
+GT02020010,Pintura,0010
+GT02020011,Llantera,0011
+GT02020013,Equipo De Riego,0013
+GT02020014,Serv. Apoyo A Taller,0014
+GT02020015,Admon. Maquinaria,0015
+GT02020016,Gest. Combustible,0016
+GT02020018,Taller Control De Qu,0018
+GT02020019,Taller De Siembra Me,0019
+GT02020020,Taller Fertilización,0020
+GT02020021,Taller Control Malez,0021
+GT02020024,Mantenimiento Hardwa,0024
+GT0202EP01,Ca 3000-5000 Kg 2Wd,EP01
+GT0202EP11,Ca Cist C-Incend 6X6,EP11
+GT0202HP02,Carr Caña High Dump,HP02
+GT0202KP04,Suv 4 Cil Diesel 4Wd,KP04
+GT0202KP06,Suv 4 Cil Gas 4Wd,KP06
+GT0202KP08,Suv 6 Cil Gas 4Wd,KP08
+GT0202KP10,Pu 4 Cil Diesel 4Wd,KP10
+GT0202KR01,Motocicleta,KR01
+GT0302AP07,Tr Ag 76-100 Hp 2Wd / Tractores Agricolas,AP07
+GT0302AP08,Tr Ag 76-100 Hp 4Wd / Tractores Agricolas,AP08
+GT0302AP24,Tr Ag 201-225 Hp 4Wd / Tractores Agricolas,AP24
+GT0302AP25,Tr Mi 201-225 Hp 4Wd / Tractores Agricolas,AP25
+GT0302AR10,Tr Ag 101-125 Hp 4Wd / Tractores Agricolas,AR10
+GT0302AR24,Tr Ag 201-225 Hp 4Wd / Tractores Agricolas,AR24
+GT0302EP08,Ca Volteo 10-12 M3 / Transporte No Caña,EP08
+GT0302EP10,Ca Cist C-Incend 4X6 / Transporte No Caña,EP10
+GT0302ER08,Ca Volteo 10-12 M3 / Transporte No Caña,ER08
+GT0302ER13,Cab Usos Varios / Transporte No Caña,ER13
+GT0302GP18,Cist > 11350 Lts / Eq Arrastre No Caña,GP18
+GT0302KR01,Motocicleta / Equipo Liviano,KR01
+GT0302KR10,Pu 4 Cil Diesel 4Wd / Equipo Liviano,KR10
+GT0302LP08,Grua > 31K Kg / Maq Industrial,LP08
+GT0302LP22,Telehandler / Maq Industrial,LP22
+GT0302LR08,Grua > 31K Kg / Maq Industrial,LR08
+GT0302LR10,Motonivela 201-250Hp / Maq Industrial,LR10
+GT0302LR20,Montacarga Diesel / Maq Industrial,LR20
+GT0302LR22,Telehandler / Maq Industrial,LR22
+GT16020001,Administración Talle / Mo Mantto Mq,0001
+GT1602AP17,Tr Ag 151-175 Hp 4Wd / Tractores Agricolas,AP17
+GT1602AP21,Tr Ag 176-200 Hp 4Wd,AP21
+GT1602AR17,Tr Ag 151-175 Hp 4Wd / Tractores Agricolas,AR17
+GT1602EP02,Ca 3000-5000 Kg 4Wd,EP02
+GT1602EP03,Ca 6000-10000 Kg 2Wd,EP03
+GT1602EP09,Ca Cist C-Incend 4X4,EP09
+GT1602EP10,Ca Cist C-Incend 4X6,EP10
+GT1602EP13,Cab Usos Varios,EP13
+GT1602ER02,Ca 3000-5000 Kg 4Wd,ER02
+GT1602ER09,Ca Cist C-Incend 4X4 / Transporte No Caña,ER09
+GT1602ER13,Cab Usos Varios,ER13
+GT1602GP01,Plataforma Cabezal,GP01
+GT1602GP03,Gondola Azucarera,GP03
+GT1602GP09,Eq De Arrastre P Mad,GP09
+GT1602GP10,Eq Arras Mad Autocar / Eq Arrastre No Caña,GP10
+GT1602GP11,Carreton Mov Varios,GP11
+GT1602GP19,Cist Agua Potable,GP19
+GT1602KP01,Motocicleta,KP01
+GT1602KP10,Pu 4 Cil Diesel 4Wd,KP10
+GT1602KR10,Pu 4 Cil Diesel 4Wd,KR10
+GT1602LP13,Excavad 151-200 Hp / Maq Industrial,LP13
+GT1602LP28,Triturador De Madera,LP28
+GT1602LP33,Montacarga 10 Ton,LP33
+GT1602LP35,Aserradero,LP35
+GT1602LR13,Excavad 151-200 Hp / Maq Industrial,LR13
+GT1602NP41,Skidder Forestal / Implemento Agricola,NP41
+GT1602NP42,Cabezal De Corte For / Implemento Agricola,NP42
+GT1602NP43,Troceadora Forestal / Implemento Agricola,NP43
+GT1605NP41,Skidder Forestal,NP41
+GT1605NP42,Cabezal De Corte For,NP42

@@ -60,7 +60,7 @@
 (async function(){
   const {$,esc,money,cls,store}=LA;
   const CAMPOS=["Clave","Nivel","Período","Coordinador/Jefe","Rubro Libro Azul","Centro de coste","Clase de coste","Denom.clase de coste","Real","Flexible","R - F","Comentario","Autor","Fecha","Material","Descripción material"];
-  let F,COM=new Map(),RUB=null,EDIT=null,MATS=new Map(),ABIERTOS=new Set();
+  let F,COM=new Map(),ULT=new Map(),RUB=null,EDIT=null,MATS=new Map(),ABIERTOS=new Set();
   /* ---- detalle de "qué es" (data/detalle.csv: material, texto de pedido, proveedor) ---- */
   let DET=[],CAT=new Map();
   async function cargarCat(){try{CAT=new Map();LA.parseCsv(await LA.txt("data/categorias.csv")).forEach(r=>{const c=(r["CAT"]||"").trim().toUpperCase(),d=r["Descripción categoría"]||"",k=(r["Categoria"]||"").trim().toUpperCase();if(c)CAT.set(c,d);if(k&&!CAT.has(k))CAT.set(k,d)})}catch(e){}}
@@ -68,15 +68,16 @@
   async function cargarDetalle(){try{DET=LA.parseCsv(await LA.txt("data/detalle.csv")).map(r=>({per:String(parseInt(r["Período"],10)),ceco:(r["Centro de coste"]||"").trim(),cta:(r["Clase de coste"]||"").trim(),mat:(r["Material"]||"").trim(),dmat:(r["Descripción material"]||"").trim(),ped:(r["Texto de pedido"]||"").trim(),prov:(r["Denominación"]||"").trim(),cab:(r["Texto cab.documento"]||"").trim(),real:+r["Real"]||0,flex:+r["Flexible"]||0,cant:+(r["Cantidad"]??r["Cantidad total reg."])||0}))}catch(e){DET=[]}}
   /* materiales por Categoría (Centro de coste); solo de las Clases de coste que pasan los filtros */
   /* materiales por Categoría: un renglón por R-O-F[Material]; sin material -> R-O-F[Denominación]; sin nada -> (en blanco) */
+  let DENC=null;const denCta=c=>{if(!DENC){DENC=new Map();for(const r of LA.BASE)if(r.cta&&r.den&&!DENC.has(r.cta))DENC.set(r.cta,r.den)}return DENC.get(c)||""};
   function materialesPorCeco(pares){
     const pers=new Set(F.sel("per")),m=new Map();
     for(const r of DET){if(!pers.has(r.per)||!pares.has(r.ceco+"\u0001"+r.cta))continue;
-      const tipo=r.mat?"M":(r.prov?"D":"B"),ki=tipo+"\u0001"+(r.mat||r.prov||"");
+      const txt=r.prov||r.cab,tipo=r.mat?"M":(txt?"D":"B"),dn=r.mat||txt?"":"Sin material · "+(denCta(r.cta)||r.cta||"(en blanco)"),ki=tipo+"\u0001"+(r.mat||txt||dn);
       if(!m.has(r.ceco))m.set(r.ceco,new Map());const g=m.get(r.ceco);
-      if(!g.has(ki))g.set(ki,{cod:r.mat,tipo,desc:r.mat?"":(r.prov||"(en blanco)"),descs:new Map(),cant:0,real:0,flex:0});
+      if(!g.has(ki))g.set(ki,{cod:r.mat,tipo,desc:r.mat?"":(txt||dn),descs:new Map(),cant:0,real:0,flex:0});
       const o=g.get(ki);o.cant+=r.cant;o.real+=r.real;o.flex+=r.flex;
       if(r.mat&&r.dmat)o.descs.set(r.dmat,(o.descs.get(r.dmat)||0)+Math.abs(r.real)+Math.abs(r.flex)+1);}
-    const out=new Map();for(const [k,g] of m){out.set(k,[...g.values()].map(o=>{if(o.tipo==="M")o.desc=[...o.descs.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||"";o.item=o.cod||(o.tipo==="D"?o.desc:"(en blanco)");o.d=o.real-o.flex;return o})
+    const out=new Map();for(const [k,g] of m){out.set(k,[...g.values()].map(o=>{if(o.tipo==="M")o.desc=[...o.descs.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||"";o.item=o.cod||o.desc;o.d=o.real-o.flex;return o})
       .filter(o=>Math.abs(o.real)>0.5||Math.abs(o.flex)>0.5||Math.abs(o.cant)>0).sort((a,b)=>b.d-a.d))}
     return out;
   }
@@ -87,7 +88,7 @@
   async function leerComentarios(){
     let t=null;try{if(LA.repo())t=(await LA.ghLeer("data/comentarios.csv")).text}catch(e){}
     if(t==null||t===""){try{t=await LA.txt("data/comentarios.csv")}catch(e){t=""}}
-    COM=new Map();LA.parseCsv(t).forEach(r=>{if(r.Clave)COM.set(r.Clave,r)});
+    COM=new Map();ULT=new Map();LA.parseCsv(t).forEach(r=>{if(!r.Clave)return;COM.set(r.Clave,r);const p=r.Clave.split("|");if(p.length<3||!r.Comentario)return;const s=[p[0],...p.slice(2)].join("|"),o=ULT.get(s);if(!o||(r.Fecha||"")>=(o.Fecha||""))ULT.set(s,r)});
   }
   const txtSel=k=>F.todos(k)?"TODOS":F.sel(k).join("+");
   /* los comentarios se amarran a TODOS los filtros (Clase de coste, Categoria, Centro de coste, Coordinador/Jefe, Período, Rubro) */
@@ -99,6 +100,8 @@
   function celda(k,d,ctx){
     const c=COM.get(k),j=esc(JSON.stringify(ctx));
     if(c&&c.Comentario)return `<td class="cm"><div class="txt">${esc(c.Comentario)}</div><div class="by"><button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
+    const p=k.split("|"),u=ULT.get([p[0],...p.slice(2)].join("|"));
+    if(u)return `<td class="cm"><div class="txt" style="color:#7a8591">${esc(u.Comentario)}</div><div class="by" style="color:#9aa3ad">escrito con otros filtros · <button class="ed" data-k="${esc(k)}" data-c="${j}">comentar aquí</button></div></td>`;
     if(d>0.5)return `<td class="cm"><button class="add" data-k="${esc(k)}" data-c="${j}">Comentar</button></td>`;
     return `<td class="cm"></td>`;
   }
