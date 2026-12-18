@@ -99,7 +99,8 @@
   }
   const txtSel=k=>F.todos(k)?"TODOS":F.sel(k).join("+");
   /* los comentarios se amarran a TODOS los filtros (Clase de coste, Categoria, Centro de coste, Coordinador/Jefe, Período, Rubro) */
-  const fk=()=>LA.hashTxt(["cta","cat","ceco","coord","per","rub"].map(k=>F.todos(k)?"*":F.sel(k).slice().sort().join("+")).join("|"));
+  let FKV="";const fk=()=>FKV||fkCalc();
+  const fkCalc=()=>LA.hashTxt(["cta","cat","ceco","coord","per","rub"].map(k=>F.todos(k)?"*":F.sel(k).slice().sort().join("+")).join("|"));
   const kG=rub=>["G",fk(),rub].join("|");
   const kM=(ceco,m)=>["M",fk(),ceco,m.item].join("|");
   const cant=v=>Math.abs(v)>0?v.toLocaleString("es-GT",{maximumFractionDigits:2}):"";
@@ -118,20 +119,27 @@
   function ordenar(arr,o,val){return arr.sort((a,b)=>{const x=val(a,o.c),y=val(b,o.c);return (typeof x==="string"?String(x).localeCompare(String(y),"es",{numeric:true}):x-y)*o.dir})}
   function th(t,key,cual,cls){const o=ORD[cual],a=o.c===key?(o.dir<0?" ▼":" ▲"):"";return `<th class="srt ${cls||""}" data-s="${cual}" data-c="${key}">${t}${a}</th>`}
   let TODO=false;
+  /* lo pesado se calcula solo cuando cambian los filtros (abrir ▸, ordenar o comentar ya no recalcula) */
+  let CACHE=null;
+  function calc(){const key=fk()+"#"+DET.length+"#"+LA.BASE.length;if(CACHE&&CACHE.key===key)return CACHE;
+    const rows=LA.BASE.filter(r=>F.pasa(r));const vivo=g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5;
+    const genT=LA.agrupar(rows,r=>r.ceco).filter(vivo);const pares=new Set(rows.map(r=>r.ceco+"\u0001"+r.cta));
+    const iO=LA.idx("Plan Original USD"),anual={o:0,r:0};
+    for(const r of LA.BASE){if(["cta","cat","ceco","coord","rub"].every(k=>F.st[k].sel.has(r[k]))){anual.o+=iO>=0?r.v[iO]:0;anual.r+=r.v[iR()]}}
+    anual.q=anual.o-anual.r;
+    CACHE={key,rows,genT,MATS:materialesPorCeco(pares),anual};return CACHE}
   function pintar(){
-    const rows=LA.BASE.filter(r=>F.pasa(r)),pend=false,blank=false;
+    FKV=fkCalc();
+    const C=calc(),rows=C.rows,pend=false,blank=false;
     const vivo=g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5;
-    const genT=LA.agrupar(rows,r=>r.ceco).filter(vivo);
+    const genT=C.genT;
     const gen=genT.filter(g=>blank||g.ref.ceco);
-    const pares=new Set(rows.map(r=>r.ceco+"\u0001"+r.cta));
-    MATS=materialesPorCeco(pares);
+    MATS=C.MATS;
     const allM=[...MATS.entries()].flatMap(([ce,l])=>l.map(m=>[ce,m]));
     const tot=genT.reduce((a,g)=>{a.r+=g.v[iR()];a.f+=g.v[iF()];a.d+=dif(g.v);return a},{r:0,f:0,d:0});
     const sg=gen.filter(g=>dif(g.v)>0.5),sm=allM.filter(([ce,m])=>m.d>0.5);
     const cg=sg.filter(g=>COM.get(kG(g.ref.ceco))?.Comentario).length,cm=sm.filter(([ce,m])=>COM.get(kM(ce,m))?.Comentario).length;
-    const iO=LA.idx("Plan Original USD"),anual={o:0,r:0};
-    for(const r of LA.BASE){if(["cta","cat","ceco","coord","rub"].every(k=>F.st[k].sel.has(r[k]))){anual.o+=iO>=0?r.v[iO]:0;anual.r+=r.v[iR()]}}
-    anual.q=anual.o-anual.r;
+    const anual=C.anual;
     const ahorro=genT.filter(g=>dif(g.v)<-0.5).reduce((a,g)=>a+dif(g.v),0),sobre=sg.reduce((a,g)=>a+dif(g.v),0);
     $("kpis").innerHTML=[
       ["Real",money(tot.r),"",""],["Flexible",money(tot.f),"",""],
