@@ -88,7 +88,7 @@
   async function leerComentarios(){
     let t=null;try{if(LA.repo())t=(await LA.ghLeer("data/comentarios.csv")).text}catch(e){}
     if(t==null||t===""){try{t=await LA.txt("data/comentarios.csv")}catch(e){t=""}}
-    COM=new Map();ULT=new Map();LA.parseCsv(t).forEach(r=>{if(!r.Clave)return;COM.set(r.Clave,r);const p=r.Clave.split("|");if(p.length<3||!r.Comentario)return;const s=[p[0],...p.slice(2)].join("|"),o=ULT.get(s);if(!o||(r.Fecha||"")>=(o.Fecha||""))ULT.set(s,r)});
+    COM=new Map();ULT=new Map();LA.parseCsv(t).forEach(r=>{if(!r.Clave)return;COM.set(r.Clave,r);const p=r.Clave.split("|");if(p.length<3||!r.Comentario||(p[0]!=="G"&&p[0]!=="M"))return;const s=sinF(r.Clave),o=ULT.get(s);if(!o||(r.Fecha||"")>=(o.Fecha||""))ULT.set(s,r)});
   }
   const txtSel=k=>F.todos(k)?"TODOS":F.sel(k).join("+");
   /* los comentarios se amarran a TODOS los filtros (Clase de coste, Categoria, Centro de coste, Coordinador/Jefe, Período, Rubro) */
@@ -97,10 +97,11 @@
   const kM=(ceco,m)=>["M",fk(),ceco,m.item].join("|");
   const cant=v=>Math.abs(v)>0?v.toLocaleString("es-GT",{maximumFractionDigits:2}):"";
 
+  const sinF=k=>{const p=k.split("|");return p[0]==="G"?"G|"+p[p.length-1]:p[0]==="M"?"M|"+p.slice(-2).join("|"):k};
   function celda(k,d,ctx){
     const c=COM.get(k),j=esc(JSON.stringify(ctx));
     if(c&&c.Comentario)return `<td class="cm"><div class="txt">${esc(c.Comentario)}</div><div class="by"><button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
-    const p=k.split("|"),u=ULT.get([p[0],...p.slice(2)].join("|"));
+    const u=ULT.get(sinF(k));
     if(u)return `<td class="cm"><div class="txt" style="color:#7a8591">${esc(u.Comentario)}</div><div class="by" style="color:#9aa3ad">escrito con otros filtros · <button class="ed" data-k="${esc(k)}" data-c="${j}">comentar aquí</button></div></td>`;
     if(d>0.5)return `<td class="cm"><button class="add" data-k="${esc(k)}" data-c="${j}">Comentar</button></td>`;
     return `<td class="cm"></td>`;
