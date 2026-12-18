@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seguimiento · Libro Azul Taller 26-27</title>
-<style>body .filters{position:static}.fbtns{display:flex;gap:6px;margin-left:auto;align-self:flex-end}main .kpis{grid-template-columns:repeat(4,1fr)}th.srt{cursor:pointer;user-select:none}th.srt:hover{color:var(--orange)}.tbl tr.clk2{cursor:pointer}.tbl tr.clk2:hover td{background:#FFF8F3}.tog{display:inline-block;width:16px;color:var(--orange);font-weight:900}.tbl tr.mh td{background:#F4F6F7;color:var(--gray);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:6px 12px}.tbl tr.mr td{font-size:13px;background:#FCFCFC;padding:6px 12px}.tbl tr.cat td{font-weight:700;background:#EEF1F4}</style>
+<style>body .filters{position:static}.fbtns{display:flex;gap:6px;margin-left:auto;align-self:flex-end}main .kpis{grid-template-columns:repeat(5,1fr)}th.srt{cursor:pointer;user-select:none}th.srt:hover{color:var(--orange)}.tbl tr.clk2{cursor:pointer}.tbl tr.clk2:hover td{background:#FFF8F3}.tog{display:inline-block;width:16px;color:var(--orange);font-weight:900}.tbl tr.mh td{background:#F4F6F7;color:var(--gray);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:6px 12px}.tbl tr.mr td{font-size:13px;background:#FCFCFC;padding:6px 12px}.tbl tr.cat td{font-weight:700;background:#EEF1F4}</style>
 <link rel="icon" href="assets/logo-blanco.png">
 <link rel="stylesheet" href="assets/app.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -67,16 +67,17 @@
   const desc=o=>CAT.get(String(o||"").split("/")[0].trim().toUpperCase())||"";
   async function cargarDetalle(){try{DET=LA.parseCsv(await LA.txt("data/detalle.csv")).map(r=>({per:String(parseInt(r["Período"],10)),ceco:(r["Centro de coste"]||"").trim(),cta:(r["Clase de coste"]||"").trim(),mat:(r["Material"]||"").trim(),dmat:(r["Descripción material"]||"").trim(),ped:(r["Texto de pedido"]||"").trim(),prov:(r["Denominación"]||"").trim(),cab:(r["Texto cab.documento"]||"").trim(),real:+r["Real"]||0,flex:+r["Flexible"]||0,cant:+(r["Cantidad"]??r["Cantidad total reg."])||0}))}catch(e){DET=[]}}
   /* materiales por Categoría (Centro de coste); solo de las Clases de coste que pasan los filtros */
+  /* materiales por Categoría: un renglón por R-O-F[Material]; sin material -> R-O-F[Denominación]; sin nada -> (en blanco) */
   function materialesPorCeco(pares){
     const pers=new Set(F.sel("per")),m=new Map();
     for(const r of DET){if(!pers.has(r.per)||!pares.has(r.ceco+"\u0001"+r.cta))continue;
-      let cod=r.mat,de=r.dmat;
-      if(!cod&&!de)continue; // solo materiales
-      const ki=cod+"\u0001"+de;
+      const tipo=r.mat?"M":(r.prov?"D":"B"),ki=tipo+"\u0001"+(r.mat||r.prov||"");
       if(!m.has(r.ceco))m.set(r.ceco,new Map());const g=m.get(r.ceco);
-      if(!g.has(ki))g.set(ki,{cod,desc:de,cant:0,real:0,flex:0});
-      const o=g.get(ki);o.cant+=r.cant;o.real+=r.real;o.flex+=r.flex;}
-    const out=new Map();for(const [k,g] of m){out.set(k,[...g.values()].filter(o=>Math.abs(o.real)>0.5||Math.abs(o.flex)>0.5||Math.abs(o.cant)>0).map(o=>(o.d=o.real-o.flex,o)).sort((a,b)=>b.d-a.d))}
+      if(!g.has(ki))g.set(ki,{cod:r.mat,tipo,desc:r.mat?"":(r.prov||"(en blanco)"),descs:new Map(),cant:0,real:0,flex:0});
+      const o=g.get(ki);o.cant+=r.cant;o.real+=r.real;o.flex+=r.flex;
+      if(r.mat&&r.dmat)o.descs.set(r.dmat,(o.descs.get(r.dmat)||0)+Math.abs(r.real)+Math.abs(r.flex)+1);}
+    const out=new Map();for(const [k,g] of m){out.set(k,[...g.values()].map(o=>{if(o.tipo==="M")o.desc=[...o.descs.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||"";o.item=o.cod||(o.tipo==="D"?o.desc:"(en blanco)");o.d=o.real-o.flex;return o})
+      .filter(o=>Math.abs(o.real)>0.5||Math.abs(o.flex)>0.5||Math.abs(o.cant)>0).sort((a,b)=>b.d-a.d))}
     return out;
   }
   try{await LA.cargar()}catch(e){$("tGen").innerHTML=`<tr><td class="empty">No pude leer los datos: ${esc(e.message)}</td></tr>`;return}
@@ -89,8 +90,10 @@
     COM=new Map();LA.parseCsv(t).forEach(r=>{if(r.Clave)COM.set(r.Clave,r)});
   }
   const txtSel=k=>F.todos(k)?"TODOS":F.sel(k).join("+");
-  const kG=rub=>["G",txtSel("per"),txtSel("coord"),rub].join("|");
-  const kM=(ceco,m)=>["M",txtSel("per"),ceco,m.cod||m.desc].join("|");
+  /* los comentarios se amarran a TODOS los filtros (Clase de coste, Categoria, Centro de coste, Coordinador/Jefe, Período, Rubro) */
+  const fk=()=>LA.hashTxt(["cta","cat","ceco","coord","per","rub"].map(k=>F.todos(k)?"*":F.sel(k).slice().sort().join("+")).join("|"));
+  const kG=rub=>["G",fk(),rub].join("|");
+  const kM=(ceco,m)=>["M",fk(),ceco,m.item].join("|");
   const cant=v=>Math.abs(v)>0?v.toLocaleString("es-GT",{maximumFractionDigits:2}):"";
 
   function celda(k,d,ctx){
@@ -117,11 +120,15 @@
     const tot=genT.reduce((a,g)=>{a.r+=g.v[iR()];a.f+=g.v[iF()];a.d+=dif(g.v);return a},{r:0,f:0,d:0});
     const sg=gen.filter(g=>dif(g.v)>0.5),sm=allM.filter(([ce,m])=>m.d>0.5);
     const cg=sg.filter(g=>COM.get(kG(g.ref.ceco))?.Comentario).length,cm=sm.filter(([ce,m])=>COM.get(kM(ce,m))?.Comentario).length;
+    const iO=LA.idx("Plan Original USD"),anual={o:0,r:0};
+    for(const r of LA.BASE){if(["cta","cat","ceco","coord","rub"].every(k=>F.st[k].sel.has(r[k]))){anual.o+=iO>=0?r.v[iO]:0;anual.r+=r.v[iR()]}}
+    anual.q=anual.o-anual.r;
     const ahorro=genT.filter(g=>dif(g.v)<-0.5).reduce((a,g)=>a+dif(g.v),0),sobre=sg.reduce((a,g)=>a+dif(g.v),0);
     $("kpis").innerHTML=[
       ["Real",money(tot.r),"",""],["Flexible",money(tot.f),"",""],
       ["Diferencia",`<span class="${cls(tot.d)}">${money(tot.d)}</span>`,`Sobregiros <span class="pos">${money(sobre)}</span> · Ahorros <span class="neg">${money(ahorro)}</span>`,"o"],
-      ["Sobregiros",`${sg.length} <small style="font-size:14px">categorías</small>`,`${sm.length} materiales`,"o"]
+      ["Sobregiros",`${sg.length} <small style="font-size:14px">categorías</small>`,`${sm.length} materiales`,"o"],
+      ["Presupuesto anual",`<span class="${anual.q<0?"pos":"neg"}">${money(anual.q)}</span>`,`Original ${money(anual.o)} · Gastado ${money(anual.r)}`,""]
     ].map(([l,v,s,c])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
     // general (Categoría = Centro de coste de R-O-F)
     const vG=(g,c)=>c==="cat"?(g.ref.ceco||""):c==="desc"?desc(g.ref.ceco):c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
@@ -193,10 +200,11 @@
   $("bDef").onclick=()=>{F.aplicar(DEF());pintar()};$("bTodo").onclick=()=>{F.limpiar();pintar()};$("bCols").onclick=()=>{TODO=!TODO;if(!TODO)ABIERTOS.clear();pintar()};$("fBus").oninput=pintar;
 
   const DEF=()=>Object.assign({"Período":LA.perConReal()},LA.FILTROS.principal||{});
-  function armar(){F=LA.crearFiltros("fSeg",["cta","cat","ceco","coord","per","rub"],pintar,{defaults:DEF()})}
+  function armar(keep){F=LA.crearFiltros("fSeg",["cta","cat","ceco","coord","per","rub"],pintar,{defaults:keep||DEF()})}
+  const actuales=()=>F?Object.fromEntries(["cta","cat","ceco","coord","per","rub"].map(k=>[LA.DIM[k],F.sel(k)])):null;
   armar();await Promise.all([leerComentarios(),cargarDetalle(),cargarCat()]);pintar();
   setInterval(async()=>{await leerComentarios();pintar()},180000); // comentarios de otros, cada 3 min
-  LA.vigilar(async()=>{armar();await Promise.all([cargarDetalle(),cargarCat()]);pintar()});
+  LA.vigilar(async()=>{armar(actuales());await Promise.all([cargarDetalle(),cargarCat()]);pintar()});
 })();
 </script>
 <script>function pantalla(){const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen()}document.addEventListener("fullscreenchange",()=>{const b=document.getElementById("bFull");if(b)b.textContent=document.fullscreenElement?"Salir de pantalla completa":"Pantalla completa"});</script>

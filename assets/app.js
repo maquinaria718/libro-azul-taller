@@ -23,7 +23,7 @@ const LA = (() => {
   let BASE=[], MEDIDAS=[], META={}, FILTROS={};
   async function txt(url){const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(url+" ("+r.status+")");return r.text()}
   async function cargar(){
-    const [b,m,f]=await Promise.all([txt("data/base.csv"),txt("data/meta.json").catch(()=>"{}"),txt("data/filtros.json").catch(()=>"{}")]);
+    const [b,m,f]=await Promise.all([txt("data/base.csv"),txt("data/meta.json").catch(()=>"{}"),txt("data/filtros_fijos.json").catch(()=>txt("data/filtros.json")).catch(()=>"{}")]);
     META=JSON.parse(m||"{}");FILTROS=JSON.parse(f||"{}");
     const rows=parseCsv(b);const hdr=rows.length?Object.keys(rows[0]):[];
     // medidas: las del Libro Azul + todas las "Real xx-yy USD" (las nuevas entran solas)
@@ -52,12 +52,15 @@ const LA = (() => {
       const d=document.createElement("div");d.className="flt";d.innerHTML=`<label>${esc(DIM[k])}</label><button type="button"><span></span></button><div class="pop"><input type="search" placeholder="Buscar…"><div class="tools"><a data-a="all">Seleccionar todo</a><a data-a="none">Ninguno</a></div><div class="list"></div><div class="ok"><button class="btn g sm" data-a="cancel">Cancelar</button><button class="btn o sm" data-a="ok">Aceptar</button></div></div>`;
       box.appendChild(d);st[k].el=d;
       const pop=d.querySelector(".pop"),list=d.querySelector(".list"),q=d.querySelector("input");
-      const pintarLista=()=>{const f=q.value.toLowerCase();list.innerHTML=st[k].vals.filter(v=>etiqueta(k,v).toLowerCase().includes(f)).map(v=>`<label><input type="checkbox" value="${esc(v)}" ${st[k].tmp.has(v)?"checked":""}>${esc(etiqueta(k,v))}</label>`).join("")};
+      const disp=()=>{const ok=new Set();for(const r of BASE){if(claves.every(j=>j===k||st[j].sel.has(r[j])))ok.add(r[k])}return st[k].vals.filter(v=>ok.has(v))};
+      const pintarLista=()=>{const f=q.value.toLowerCase();st[k].disp=disp();list.innerHTML=st[k].disp.filter(v=>etiqueta(k,v).toLowerCase().includes(f)).map(v=>`<label><input type="checkbox" value="${esc(v)}" ${st[k].tmp.has(v)?"checked":""}>${esc(etiqueta(k,v))}</label>`).join("")};
       d.querySelector("button").onclick=e=>{e.stopPropagation();const abierto=pop.classList.contains("on");document.querySelectorAll(".pop.on").forEach(p=>p.classList.remove("on"));if(!abierto){st[k].tmp=new Set(st[k].sel);q.value="";pintarLista();pop.classList.add("on");q.focus()}};
       pop.onclick=e=>e.stopPropagation();
       q.oninput=pintarLista;
+      q.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();pop.querySelector('[data-a="ok"]').click()}else if(e.key==="Escape"){pop.querySelector('[data-a="cancel"]').click()}};
+      pop.onkeydown=e=>{if(e.key==="Enter"&&e.target!==q){e.preventDefault();pop.querySelector('[data-a="ok"]').click()}};
       list.onchange=e=>{const v=e.target.value;e.target.checked?st[k].tmp.add(v):st[k].tmp.delete(v)};
-      pop.querySelector(".tools").onclick=e=>{const a=e.target.dataset.a;if(!a)return;const f=q.value.toLowerCase();st[k].vals.filter(v=>etiqueta(k,v).toLowerCase().includes(f)).forEach(v=>a==="all"?st[k].tmp.add(v):st[k].tmp.delete(v));pintarLista()};
+      pop.querySelector(".tools").onclick=e=>{const a=e.target.dataset.a;if(!a)return;const f=q.value.toLowerCase();(st[k].disp||st[k].vals).filter(v=>etiqueta(k,v).toLowerCase().includes(f)).forEach(v=>a==="all"?st[k].tmp.add(v):st[k].tmp.delete(v));pintarLista()};
       pop.querySelector(".ok").onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==="ok"){if(!st[k].tmp.size)return toast("Selecciona al menos un elemento");st[k].sel=st[k].tmp}pop.classList.remove("on");pintar(k);onChange()};
     });
     document.addEventListener("click",()=>document.querySelectorAll(".pop.on").forEach(p=>p.classList.remove("on")));
@@ -90,6 +93,7 @@ const LA = (() => {
   async function ghLeer(path){const j=await gh(path);if(!j)return {sha:null,text:""};if(j.content)return {sha:j.sha,text:b64d(j.content)};const r=await fetch(j.download_url+"?t="+Date.now());return {sha:j.sha,text:await r.text()}}
   const ghEscribir=(path,text,sha,msg)=>gh(path,{method:"PUT",body:{message:msg,content:b64e(text),sha:sha||undefined,branch:"main"}});
 
-  return {$,ORDEN,MESES,DIM,store,esc,money,cls,parseCsv,toast,cargar,vigilar,crearFiltros,agrupar,perConReal,idx,repo,gh,ghLeer,ghEscribir,txt,
+  function hashTxt(t){let h=7;for(let i=0;i<t.length;i++){h=(h*31+t.charCodeAt(i))%1000000007}return h.toString(36).toUpperCase()}
+  return {hashTxt,$,ORDEN,MESES,DIM,store,esc,money,cls,parseCsv,toast,cargar,vigilar,crearFiltros,agrupar,perConReal,idx,repo,gh,ghLeer,ghEscribir,txt,
     get BASE(){return BASE},get MEDIDAS(){return MEDIDAS},get META(){return META},get FILTROS(){return FILTROS}};
 })();

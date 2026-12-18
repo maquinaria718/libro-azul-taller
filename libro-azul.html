@@ -67,8 +67,8 @@
   const celdas=(v)=>M().map(([c],i)=>`<td class="${colorear(c)?cls(v[i]):(c.startsWith("Real ")?"hist":"")}">${money(v[i])}</td>`).join("");
   const sumar=(gs)=>gs.reduce((a,g)=>{g.v.forEach((x,i)=>a[i]+=x);return a},new Array(M().length).fill(0));
 
-  function armar(){
-    const DP=Object.assign({"Período":LA.perConReal()},LA.FILTROS.principal||{});F1=LA.crearFiltros("fPrin",["cta","cat","ceco","coord","per"],pintar,{defaults:DP});
+  function armar(keep){
+    const DP=Object.assign({"Período":LA.perConReal()},LA.FILTROS.principal||{});F1=LA.crearFiltros("fPrin",["cta","cat","ceco","coord","per"],pintar,{defaults:keep||DP});
   }
   function pintar(){
     /* ---- tabla principal: Clasificacion Costo / Rubro Libro Azul ---- */
@@ -91,7 +91,7 @@
   armar();pintar();
   $("bDef").onclick=()=>{F1.aplicar(Object.assign({"Período":LA.perConReal()},LA.FILTROS.principal||{}));pintar()};
   $("bTodo").onclick=()=>{F1.limpiar();pintar()};
-  LA.vigilar(()=>{armar();pintar()});
+  LA.vigilar(()=>{armar(F1?Object.fromEntries(["cta","cat","ceco","coord","per"].map(k=>[LA.DIM[k],F1.sel(k)])):null);pintar()});
 })();
 </script>
 <script>function pantalla(){const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen()}document.addEventListener("fullscreenchange",()=>{const b=document.getElementById("bFull");if(b)b.textContent=document.fullscreenElement?"Salir de pantalla completa":"Pantalla completa"});</script>
