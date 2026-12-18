@@ -113,10 +113,10 @@
   const cant=v=>Math.abs(v)>0?v.toLocaleString("es-GT",{maximumFractionDigits:2}):"";
 
   const sinF=k=>{const p=k.split("|");return p[0]==="G"?"G|"+p[p.length-1]:p[0]==="M"?"M|"+p.slice(-2).join("|"):k};
-  /* comentarios: en Sobregiro y en Ahorro; el de estos filtros o, si no hay, el último de esa Categoría/material */
+  /* comentarios: en Sobregiro y en Ahorro; solo el escrito con estos mismos filtros */
   function celda(k,d,ctx){
     if(!(Math.abs(d)>0.5))return `<td class="cm"></td>`;
-    const c0=COM.get(k),c=(c0&&c0.Comentario)?c0:ULT.get(sinF(k)),j=esc(JSON.stringify(ctx));
+    const c=COM.get(k),j=esc(JSON.stringify(ctx));
     if(c&&c.Comentario)return `<td class="cm"><div class="txt">${esc(c.Comentario)}</div><div class="by">${esc(c.Autor||"")}${c.Fecha?" · "+esc(String(c.Fecha).slice(0,10)):""} · <button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
     return `<td class="cm"><button class="add" data-k="${esc(k)}" data-c="${j}">Comentar</button></td>`;
   }
@@ -204,7 +204,7 @@
     EDIT={k,c};
     $("mT").textContent=c.nivel==="General"?"Comentario general · "+(c.rub||"(blank)")+(desc(c.rub)?" · "+desc(c.rub):""):"Comentario material · "+c.ceco+" · "+[c.mat,c.dmat].filter(Boolean).join(" · ");
     $("mC").innerHTML=`Período: <b>${esc(txtSel("per")==="TODOS"?"(Todos)":F.sel("per").join(", "))}</b> · Coordinador/Jefe: <b>${esc(c.coord||(txtSel("coord")==="TODOS"?"(Todos)":F.sel("coord").join(", ")))}</b>${c.den?" · "+esc(c.den):""}<br>Real ${money(c.real)} · Flexible ${money(c.flex)} · R - F <b class="pos">${money(c.d)}</b>`;
-    $("mX").value=COM.get(k)?.Comentario||ULT.get(sinF(k))?.Comentario||"";$("mM").textContent="";$("ov").classList.add("on");setTimeout(()=>$("mX").focus(),50);
+    $("mX").value=COM.get(k)?.Comentario||"";$("mM").textContent="";$("ov").classList.add("on");setTimeout(()=>$("mX").focus(),50);
   }
   $("mN").onclick=()=>$("ov").classList.remove("on");
   $("mOk").onclick=async()=>{
