@@ -21,9 +21,12 @@ const LA = (() => {
 
   /* ---------- datos ---------- */
   let BASE=[], MEDIDAS=[], META={}, FILTROS={};
-  async function txt(url){const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(url+" ("+r.status+")");return r.text()}
+  let VER="";
+  /* con cache=true usa la copia del navegador mientras no cambie meta.json (abre rápido al cambiar de hoja) */
+  async function txt(url,cache){const u=cache&&VER?url+(url.includes("?")?"&":"?")+"v="+encodeURIComponent(VER):url+(url.includes("?")?"&":"?")+"t="+Date.now();const r=await fetch(u,cache&&VER?{}:{cache:"no-store"});if(!r.ok)throw new Error(url+" ("+r.status+")");return r.text()}
   async function cargar(){
-    const [b,m,f]=await Promise.all([txt("data/base.csv"),txt("data/meta.json").catch(()=>"{}"),txt("data/filtros_fijos.json").catch(()=>txt("data/filtros.json")).catch(()=>"{}")]);
+    const m=await txt("data/meta.json").catch(()=>"{}");try{VER=JSON.parse(m).actualizado||""}catch(e){VER=""}
+    const [b,f]=await Promise.all([txt("data/base.csv",true),txt("data/filtros_fijos.json",true).catch(()=>txt("data/filtros.json")).catch(()=>"{}")]);
     META=JSON.parse(m||"{}");FILTROS=JSON.parse(f||"{}");
     const rows=parseCsv(b);const hdr=rows.length?Object.keys(rows[0]):[];
     // medidas: las del Libro Azul + todas las "Real xx-yy USD" (las nuevas entran solas)
@@ -94,6 +97,11 @@ const LA = (() => {
   const ghEscribir=(path,text,sha,msg)=>gh(path,{method:"PUT",body:{message:msg,content:b64e(text),sha:sha||undefined,branch:"main"}});
 
   function hashTxt(t){let h=7;for(let i=0;i<t.length;i++){h=(h*31+t.charCodeAt(i))%1000000007}return h.toString(36).toUpperCase()}
-  return {hashTxt,$,ORDEN,MESES,DIM,store,esc,money,cls,parseCsv,toast,cargar,vigilar,crearFiltros,agrupar,perConReal,idx,repo,gh,ghLeer,ghEscribir,txt,
+  /* ---- usuarios: el token va cifrado con la contraseña de cada persona (AES-GCM + PBKDF2) ---- */
+  const B64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),UB=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  async function llave(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+  async function cifrar(tok,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await llave(pw,salt),new TextEncoder().encode(tok));return {salt:B64(salt),iv:B64(iv),ct:B64(ct)}}
+  async function descifrar(u,pw){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:UB(u.iv)},await llave(pw,UB(u.salt)),UB(u.ct));return new TextDecoder().decode(pt)}
+  return {cifrar,descifrar,hashTxt,$,ORDEN,MESES,DIM,store,esc,money,cls,parseCsv,toast,cargar,vigilar,crearFiltros,agrupar,perConReal,idx,repo,gh,ghLeer,ghEscribir,txt,
     get BASE(){return BASE},get MEDIDAS(){return MEDIDAS},get META(){return META},get FILTROS(){return FILTROS}};
 })();

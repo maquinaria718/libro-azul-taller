@@ -25,7 +25,7 @@
 </header>
 <div class="filters">
   <div id="fSeg" style="display:contents"></div>
-  <div class="fbtns"><button class="btn n sm" id="bFull" type="button" onclick="pantalla()">Pantalla completa</button><button class="btn g sm" id="bDef" title="Los mismos filtros del Libro Azul del Excel">Filtros del Excel</button><button class="btn g sm" id="bTodo">Quitar filtros</button><button class="btn n sm" id="bCfg">Mi usuario</button></div>
+  <div class="fbtns"><button class="btn n sm" id="bFull" type="button" onclick="pantalla()">Pantalla completa</button><button class="btn g sm" id="bDef" title="Los mismos filtros del Libro Azul del Excel">Filtros del Excel</button><button class="btn g sm" id="bTodo">Quitar filtros</button><button class="btn n sm" id="bCfg">Usuarios</button></div>
 </div>
 <main>
   <div class="kpis" id="kpis"></div>
@@ -46,13 +46,20 @@
   <div class="row"><span class="msg" id="mM"></span><button class="btn g" id="mN">Cancelar</button><button class="btn o" id="mOk">Guardar</button></div>
 </div></div>
 <aside class="drawer" id="drw">
-  <h3>Mi usuario</h3>
-  <label>Nombre</label><input type="text" id="cNom" placeholder="Ej. Juan Pérez">
-  <label>Token de GitHub</label><input type="password" id="cTok" placeholder="github_pat_…">
-  <p>Se pide una sola vez por computadora y se guarda solo en este navegador. Créalo en GitHub › Settings › Developer settings › Fine-grained tokens, con acceso a este repositorio y permiso <b>Contents: Read and write</b>.</p>
-  <label>Repositorio (usuario/repositorio)</label><input type="text" id="cRepo">
-  <p>En GitHub Pages se detecta solo.</p>
-  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn o" id="cOk">Guardar</button><button class="btn g" id="cX">Cerrar</button></div>
+  <h3>Usuarios</h3>
+  <p id="uYo"></p>
+  <label>Nombre</label><select id="uSel" style="width:100%;padding:8px"></select>
+  <label>Contraseña</label><input type="password" id="uPw">
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn o" id="uIn">Entrar</button><button class="btn g" id="uOut">Salir</button><button class="btn g" id="cX">Cerrar</button></div>
+  <hr style="margin:16px 0;border:0;border-top:1px solid #e1e5ea">
+  <h3 style="font-size:15px">Agregar usuario</h3>
+  <p>Solo alguien que ya entró puede agregar. La persona nueva entra con su nombre y esta contraseña desde cualquier computadora.</p>
+  <label>Nombre</label><input type="text" id="nNom" placeholder="Ej. Juan Pérez">
+  <label>Contraseña (mínimo 8)</label><input type="password" id="nPw">
+  <div style="margin-top:10px"><button class="btn o" id="nOk">Agregar</button></div>
+  <details style="margin-top:16px"><summary style="cursor:pointer;font-size:12px">Avanzado: token de GitHub (solo la primera vez)</summary>
+  <label>Nombre</label><input type="text" id="cNom"><label>Token</label><input type="password" id="cTok" placeholder="github_pat_…">
+  <input type="hidden" id="cRepo"><div style="margin-top:8px"><button class="btn g" id="cOk">Guardar</button></div></details>
 </aside>
 <div class="toast" id="toast"></div>
 
@@ -63,16 +70,16 @@
   let F,COM=new Map(),ULT=new Map(),RUB=null,EDIT=null,MATS=new Map(),ABIERTOS=new Set();
   /* ---- detalle de "qué es" (data/detalle.csv: material, texto de pedido, proveedor) ---- */
   let DET=[],CAT=new Map();
-  async function cargarCat(){try{CAT=new Map();LA.parseCsv(await LA.txt("data/categorias.csv")).forEach(r=>{const c=(r["CAT"]||"").trim().toUpperCase(),d=r["Descripción categoría"]||"",k=(r["Categoria"]||"").trim().toUpperCase();if(c)CAT.set(c,d);if(k&&!CAT.has(k))CAT.set(k,d)})}catch(e){}}
+  async function cargarCat(){try{CAT=new Map();LA.parseCsv(await LA.txt("data/categorias.csv",true)).forEach(r=>{const c=(r["CAT"]||"").trim().toUpperCase(),d=r["Descripción categoría"]||"",k=(r["Categoria"]||"").trim().toUpperCase();if(c)CAT.set(c,d);if(k&&!CAT.has(k))CAT.set(k,d)})}catch(e){}}
   const desc=o=>CAT.get(String(o||"").split("/")[0].trim().toUpperCase())||"";
-  async function cargarDetalle(){try{DET=LA.parseCsv(await LA.txt("data/detalle.csv")).map(r=>({per:String(parseInt(r["Período"],10)),ceco:(r["Centro de coste"]||"").trim(),cta:(r["Clase de coste"]||"").trim(),mat:(r["Material"]||"").trim(),dmat:(r["Descripción material"]||"").trim(),ped:(r["Texto de pedido"]||"").trim(),prov:(r["Denominación"]||"").trim(),cab:(r["Texto cab.documento"]||"").trim(),real:+r["Real"]||0,flex:+r["Flexible"]||0,cant:+(r["Cantidad"]??r["Cantidad total reg."])||0}))}catch(e){DET=[]}}
+  async function cargarDetalle(){try{DET=LA.parseCsv(await LA.txt("data/detalle.csv",true)).map(r=>({per:String(parseInt(r["Período"],10)),ceco:(r["Centro de coste"]||"").trim(),cta:(r["Clase de coste"]||"").trim(),mat:(r["Material"]||"").trim(),dmat:(r["Descripción material"]||"").trim(),ped:(r["Texto de pedido"]||"").trim(),prov:(r["Denominación"]||"").trim(),cab:(r["Texto cab.documento"]||"").trim(),real:+r["Real"]||0,flex:+r["Flexible"]||0,cant:+(r["Cantidad"]??r["Cantidad total reg."])||0}))}catch(e){DET=[]}}
   /* materiales por Categoría (Centro de coste); solo de las Clases de coste que pasan los filtros */
   /* materiales por Categoría: un renglón por R-O-F[Material]; sin material -> R-O-F[Denominación]; sin nada -> (en blanco) */
   let DENC=null;const denCta=c=>{if(!DENC){DENC=new Map();for(const r of LA.BASE)if(r.cta&&r.den&&!DENC.has(r.cta))DENC.set(r.cta,r.den)}return DENC.get(c)||""};
   function materialesPorCeco(pares){
     const pers=new Set(F.sel("per")),m=new Map();
     for(const r of DET){if(!pers.has(r.per)||!pares.has(r.ceco+"\u0001"+r.cta))continue;
-      const txt=r.prov||r.cab,tipo=r.mat?"M":(txt?"D":"B"),dn=r.mat||txt?"":"Sin material · "+(denCta(r.cta)||r.cta||"(en blanco)"),ki=tipo+"\u0001"+(r.mat||txt||dn);
+      const txt=r.prov,tipo=r.mat?"M":(txt?"D":"B"),dn=r.mat||txt?"":"Sin material · "+(denCta(r.cta)||r.cta||"(en blanco)"),ki=tipo+"\u0001"+(r.mat||txt||dn);
       if(!m.has(r.ceco))m.set(r.ceco,new Map());const g=m.get(r.ceco);
       if(!g.has(ki))g.set(ki,{cod:r.mat,tipo,desc:r.mat?"":(txt||dn),descs:new Map(),cant:0,real:0,flex:0});
       const o=g.get(ki);o.cant+=r.cant;o.real+=r.real;o.flex+=r.flex;
@@ -99,10 +106,8 @@
 
   const sinF=k=>{const p=k.split("|");return p[0]==="G"?"G|"+p[p.length-1]:p[0]==="M"?"M|"+p.slice(-2).join("|"):k};
   function celda(k,d,ctx){
-    const c=COM.get(k),j=esc(JSON.stringify(ctx));
-    if(c&&c.Comentario)return `<td class="cm"><div class="txt">${esc(c.Comentario)}</div><div class="by"><button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
-    const u=ULT.get(sinF(k));
-    if(u)return `<td class="cm"><div class="txt" style="color:#7a8591">${esc(u.Comentario)}</div><div class="by" style="color:#9aa3ad">escrito con otros filtros · <button class="ed" data-k="${esc(k)}" data-c="${j}">comentar aquí</button></div></td>`;
+    const c=COM.get(k),j=esc(JSON.stringify(ctx)),q=(c&&c.Comentario)?c:ULT.get(sinF(k));
+    if(q)return `<td class="cm"><div class="txt">${esc(q.Comentario)}</div><div class="by">${esc(q.Autor||"")}${q.Fecha?" · "+esc(String(q.Fecha).slice(0,10)):""}${q===c?"":" · otros filtros"} · <button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
     if(d>0.5)return `<td class="cm"><button class="add" data-k="${esc(k)}" data-c="${j}">Comentar</button></td>`;
     return `<td class="cm"></td>`;
   }
@@ -177,11 +182,11 @@
     const tr=e.target.closest("tr.clk");if(tr){RUB=RUB===tr.dataset.r?null:tr.dataset.r;pintar();if(RUB!==null)$("secDet").scrollIntoView({behavior:"smooth"})}
   });
   function abrir(k,c){
-    if(!store.get("tok")||!store.get("nom")){LA.toast("Primero registra tu nombre y token en Mi usuario");cfg();return}
+    if(!store.get("tok")||!store.get("nom")){LA.toast("Primero entra con tu usuario (botón Usuarios)");cfg();return}
     EDIT={k,c};
     $("mT").textContent=c.nivel==="General"?"Comentario general · "+(c.rub||"(blank)")+(desc(c.rub)?" · "+desc(c.rub):""):"Comentario material · "+c.ceco+" · "+[c.mat,c.dmat].filter(Boolean).join(" · ");
     $("mC").innerHTML=`Período: <b>${esc(txtSel("per")==="TODOS"?"(Todos)":F.sel("per").join(", "))}</b> · Coordinador/Jefe: <b>${esc(c.coord||(txtSel("coord")==="TODOS"?"(Todos)":F.sel("coord").join(", ")))}</b>${c.den?" · "+esc(c.den):""}<br>Real ${money(c.real)} · Flexible ${money(c.flex)} · R - F <b class="pos">${money(c.d)}</b>`;
-    $("mX").value=COM.get(k)?.Comentario||"";$("mM").textContent="";$("ov").classList.add("on");setTimeout(()=>$("mX").focus(),50);
+    $("mX").value=COM.get(k)?.Comentario||ULT.get(sinF(k))?.Comentario||"";$("mM").textContent="";$("ov").classList.add("on");setTimeout(()=>$("mX").focus(),50);
   }
   $("mN").onclick=()=>$("ov").classList.remove("on");
   $("mOk").onclick=async()=>{
@@ -198,9 +203,17 @@
       $("ov").classList.remove("on");LA.toast("Comentario guardado");pintar();
     }catch(e){$("mM").textContent="No se guardó: "+e.message}finally{$("mOk").disabled=false}
   };
-  function cfg(){$("cNom").value=store.get("nom");$("cTok").value=store.get("tok");const R=LA.repo();$("cRepo").value=R?R.o+"/"+R.r:"";$("cRepo").disabled=location.hostname.endsWith(".github.io");$("drw").classList.add("on")}
+  let USR=[];
+  async function leerUsuarios(){try{USR=JSON.parse(await LA.txt("data/usuarios.json"))}catch(e){USR=[]}}
+  async function cfg(){await leerUsuarios();$("uSel").innerHTML=USR.map(u=>`<option>${esc(u.nombre)}</option>`).join("")||"<option value=''>(sin usuarios todavía)</option>";if(store.get("nom"))$("uSel").value=store.get("nom");
+    $("uYo").innerHTML=store.get("tok")?`Conectado como <b>${esc(store.get("nom"))}</b>`:"No has entrado.";$("cNom").value=store.get("nom");$("cTok").value="";$("drw").classList.add("on")}
+  $("uIn").onclick=async()=>{const u=USR.find(x=>x.nombre===$("uSel").value);if(!u)return LA.toast("Elige tu nombre");try{const t=await LA.descifrar(u,$("uPw").value);store.set("nom",u.nombre);store.set("tok",t);$("uPw").value="";$("drw").classList.remove("on");LA.toast("Hola "+u.nombre);await leerComentarios();pintar()}catch(e){LA.toast("Contraseña incorrecta")}};
+  $("uOut").onclick=()=>{store.set("tok","");store.set("nom","");cfg();LA.toast("Saliste")};
+  $("nOk").onclick=async()=>{const n=$("nNom").value.trim(),pw=$("nPw").value;if(!store.get("tok"))return LA.toast("Primero entra tú");if(!n||pw.length<8)return LA.toast("Nombre y contraseña de 8 o más");
+    try{const {sha,text}=await LA.ghLeer("data/usuarios.json");let l=[];try{l=JSON.parse(text||"[]")}catch(e){}l=l.filter(x=>x.nombre!==n);l.push({nombre:n,...await LA.cifrar(store.get("tok"),pw)});l.sort((a,b)=>a.nombre.localeCompare(b.nombre));
+      await LA.ghEscribir("data/usuarios.json",JSON.stringify(l,null,1),sha,"Usuario: "+n);$("nNom").value="";$("nPw").value="";LA.toast("Usuario agregado: "+n);cfg()}catch(e){LA.toast("No se pudo: "+e.message)}};
   $("bCfg").onclick=cfg;$("cX").onclick=()=>$("drw").classList.remove("on");
-  $("cOk").onclick=async()=>{store.set("nom",$("cNom").value.trim());store.set("tok",$("cTok").value.trim());if(!$("cRepo").disabled)store.set("repo",$("cRepo").value.trim());$("drw").classList.remove("on");LA.toast("Guardado");await leerComentarios();pintar()};
+  $("cOk").onclick=async()=>{store.set("nom",$("cNom").value.trim());if($("cTok").value.trim())store.set("tok",$("cTok").value.trim());$("drw").classList.remove("on");LA.toast("Guardado");await leerComentarios();pintar()};
   $("bDef").onclick=()=>{F.aplicar(DEF());pintar()};$("bTodo").onclick=()=>{F.limpiar();pintar()};$("bCols").onclick=()=>{TODO=!TODO;if(!TODO)ABIERTOS.clear();pintar()};$("fBus").oninput=pintar;
 
   const DEF=()=>Object.assign({"Período":LA.perConReal()},LA.FILTROS.principal||{});
