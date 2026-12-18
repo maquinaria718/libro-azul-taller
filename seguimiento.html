@@ -106,11 +106,12 @@
   const cant=v=>Math.abs(v)>0?v.toLocaleString("es-GT",{maximumFractionDigits:2}):"";
 
   const sinF=k=>{const p=k.split("|");return p[0]==="G"?"G|"+p[p.length-1]:p[0]==="M"?"M|"+p.slice(-2).join("|"):k};
+  /* comentarios: solo en Sobregiro y solo con exactamente los mismos filtros con que se escribieron */
   function celda(k,d,ctx){
-    const c=COM.get(k),j=esc(JSON.stringify(ctx)),q=(c&&c.Comentario)?c:ULT.get(sinF(k));
-    if(q)return `<td class="cm"><div class="txt">${esc(q.Comentario)}</div><div class="by">${esc(q.Autor||"")}${q.Fecha?" · "+esc(String(q.Fecha).slice(0,10)):""}${q===c?"":" · otros filtros"} · <button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
-    if(d>0.5)return `<td class="cm"><button class="add" data-k="${esc(k)}" data-c="${j}">Comentar</button></td>`;
-    return `<td class="cm"></td>`;
+    if(!(d>0.5))return `<td class="cm"></td>`;
+    const c=COM.get(k),j=esc(JSON.stringify(ctx));
+    if(c&&c.Comentario)return `<td class="cm"><div class="txt">${esc(c.Comentario)}</div><div class="by">${esc(c.Autor||"")}${c.Fecha?" · "+esc(String(c.Fecha).slice(0,10)):""} · <button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
+    return `<td class="cm"><button class="add" data-k="${esc(k)}" data-c="${j}">Comentar</button></td>`;
   }
   /* ---- filtros fijos del Libro Azul (Clase de coste, Categoria, Centro de coste) ---- */
   function fijos(){const P=(LA.FILTROS&&LA.FILTROS.principal)||{},m=[["cat","Categoria"],["ceco","Centro de coste"],["cta","Clase de coste"]].filter(([k,c])=>Array.isArray(P[c])&&P[c].length).map(([k,c])=>[k,new Set(P[c].map(String))]);return r=>m.every(([k,s])=>s.has(r[k]))}
@@ -195,7 +196,7 @@
     EDIT={k,c};
     $("mT").textContent=c.nivel==="General"?"Comentario general · "+(c.rub||"(blank)")+(desc(c.rub)?" · "+desc(c.rub):""):"Comentario material · "+c.ceco+" · "+[c.mat,c.dmat].filter(Boolean).join(" · ");
     $("mC").innerHTML=`Período: <b>${esc(txtSel("per")==="TODOS"?"(Todos)":F.sel("per").join(", "))}</b> · Coordinador/Jefe: <b>${esc(c.coord||(txtSel("coord")==="TODOS"?"(Todos)":F.sel("coord").join(", ")))}</b>${c.den?" · "+esc(c.den):""}<br>Real ${money(c.real)} · Flexible ${money(c.flex)} · R - F <b class="pos">${money(c.d)}</b>`;
-    $("mX").value=COM.get(k)?.Comentario||ULT.get(sinF(k))?.Comentario||"";$("mM").textContent="";$("ov").classList.add("on");setTimeout(()=>$("mX").focus(),50);
+    $("mX").value=COM.get(k)?.Comentario||"";$("mM").textContent="";$("ov").classList.add("on");setTimeout(()=>$("mX").focus(),50);
   }
   $("mN").onclick=()=>$("ov").classList.remove("on");
   $("mOk").onclick=async()=>{
