@@ -76,11 +76,14 @@
   /* materiales por Categoría (Centro de coste); solo de las Clases de coste que pasan los filtros */
   /* materiales por Categoría: un renglón por R-O-F[Material]; sin material -> R-O-F[Denominación]; sin nada -> (en blanco) */
   let DENC=null;const denCta=c=>{if(!DENC){DENC=new Map();for(const r of LA.BASE)if(r.cta&&r.den&&!DENC.has(r.cta))DENC.set(r.cta,r.den)}return DENC.get(c)||""};
-  function materialesPorCeco(pares){
+  /* Rubro = 06. SERVICIOS EXTERNOS: la Categoría muestra R-O-F[Denom.clase de coste] como "Descripción cuenta" */
+  const MC=()=>{const s=F.sel("rub");return s.length===1&&/SERVICIOS EXTERNOS/i.test(s[0])};let MCV=false,CTAS=new Map();
+  const dG=k=>MCV?(CTAS.get(k)||""):desc(k);
+  function materialesPorCeco(pares,mc){
     const pers=new Set(F.sel("per")),m=new Map();
     for(const r of DET){if(!pers.has(r.per)||!pares.has(r.ceco+"\u0001"+r.cta))continue;
-      const txt=r.prov,tipo=r.mat?"M":(txt?"D":"B"),dn=r.mat||txt?"":"Sin material · "+(denCta(r.cta)||r.cta||"(en blanco)"),ki=tipo+"\u0001"+(r.mat||txt||dn);
-      if(!m.has(r.ceco))m.set(r.ceco,new Map());const g=m.get(r.ceco);
+      const gk=mc?(denCta(r.cta)||r.cta||""):r.ceco,txt=r.prov,tipo=r.mat?"M":(txt?"D":"B"),dn=r.mat||txt?"":"Sin material · "+(denCta(r.cta)||r.cta||"(en blanco)"),ki=tipo+"\u0001"+(r.mat||txt||dn);
+      if(!m.has(gk))m.set(gk,new Map());const g=m.get(gk);
       if(!g.has(ki))g.set(ki,{cod:r.mat,tipo,desc:r.mat?"":(txt||dn),descs:new Map(),cant:0,real:0,flex:0});
       const o=g.get(ki);o.cant+=r.cant;o.real+=r.real;o.flex+=r.flex;
       if(r.mat&&r.dmat)o.descs.set(r.dmat,(o.descs.get(r.dmat)||0)+Math.abs(r.real)+Math.abs(r.flex)+1);}
@@ -110,9 +113,9 @@
   const cant=v=>Math.abs(v)>0?v.toLocaleString("es-GT",{maximumFractionDigits:2}):"";
 
   const sinF=k=>{const p=k.split("|");return p[0]==="G"?"G|"+p[p.length-1]:p[0]==="M"?"M|"+p.slice(-2).join("|"):k};
-  /* comentarios: solo en Sobregiro; el de estos filtros o, si no hay, el último de esa Categoría/material */
+  /* comentarios: en Sobregiro y en Ahorro; el de estos filtros o, si no hay, el último de esa Categoría/material */
   function celda(k,d,ctx){
-    if(!(d>0.5))return `<td class="cm"></td>`;
+    if(!(Math.abs(d)>0.5))return `<td class="cm"></td>`;
     const c0=COM.get(k),c=(c0&&c0.Comentario)?c0:ULT.get(sinF(k)),j=esc(JSON.stringify(ctx));
     if(c&&c.Comentario)return `<td class="cm"><div class="txt">${esc(c.Comentario)}</div><div class="by">${esc(c.Autor||"")}${c.Fecha?" · "+esc(String(c.Fecha).slice(0,10)):""} · <button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
     return `<td class="cm"><button class="add" data-k="${esc(k)}" data-c="${j}">Comentar</button></td>`;
@@ -127,15 +130,16 @@
   /* lo pesado se calcula solo cuando cambian los filtros (abrir ▸, ordenar o comentar ya no recalcula) */
   let CACHE=null;
   function calc(){const key=fk()+"#"+DET.length+"#"+LA.BASE.length;if(CACHE&&CACHE.key===key)return CACHE;
-    const rows=LA.BASE.filter(r=>F.pasa(r));const vivo=g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5;
-    const genT=LA.agrupar(rows,r=>r.ceco).filter(vivo);const pares=new Set(rows.map(r=>r.ceco+"\u0001"+r.cta));
+    const rows0=LA.BASE.filter(r=>F.pasa(r)),mc=MC(),ctas=new Map();
+    const rows=mc?rows0.map(r=>{const k=r.den||r.cta||"";if(!ctas.has(k))ctas.set(k,new Set());ctas.get(k).add(r.cta);return {...r,ceco:k}}):rows0;const vivo=g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5;
+    const genT=LA.agrupar(rows,r=>r.ceco).filter(vivo);const pares=new Set(rows0.map(r=>r.ceco+"\u0001"+r.cta));
     const iO=LA.idx("Plan Original USD"),anual={o:0,r:0};
     for(const r of LA.BASE){if(["cta","cat","ceco","coord","rub"].every(k=>F.st[k].sel.has(r[k]))){anual.o+=iO>=0?r.v[iO]:0;anual.r+=r.v[iR()]}}
     anual.q=anual.o-anual.r;
-    CACHE={key,rows,genT,MATS:materialesPorCeco(pares),anual};return CACHE}
+    CACHE={key,rows,genT,MATS:materialesPorCeco(pares,mc),anual,mc,ctas:new Map([...ctas].map(([k,v])=>[k,[...v].sort().join(", ")]))};return CACHE}
   function pintar(){
     FKV=fkCalc();
-    const C=calc(),rows=C.rows,pend=false,blank=false;
+    const C=calc();MCV=C.mc;CTAS=C.ctas||new Map();const rows=C.rows,pend=false,blank=false;
     const vivo=g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5;
     const genT=C.genT;
     const gen=genT.filter(g=>blank||g.ref.ceco);
@@ -153,11 +157,11 @@
       ["Presupuesto anual",`<span class="${anual.q<0?"pos":"neg"}">${money(anual.q)}</span>`,`Original ${money(anual.o)} · Gastado ${money(anual.r)}`,""]
     ].map(([l,v,s,c])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
     // general (Categoría = Centro de coste de R-O-F)
-    const vG=(g,c)=>c==="cat"?(g.ref.ceco||""):c==="desc"?desc(g.ref.ceco):c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
+    const vG=(g,c)=>c==="cat"?(g.ref.ceco||""):c==="desc"?dG(g.ref.ceco):c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
     ordenar(gen,ORD.gen,vG);
-    let h=`<thead><tr>${th("Categoría","cat","gen","t")}${th("Descripción","desc","gen","t")}${th("Real","real","gen")}${th("Flexible","flex","gen")}${th("Diferencia","dif","gen")}<th>Estado</th><th class="t">Comentario</th></tr></thead><tbody>`;
+    let h=`<thead><tr>${th(MCV?"Descripción cuenta":"Categoría","cat","gen","t")}${th(MCV?"Clase de coste":"Descripción","desc","gen","t")}${th("Real","real","gen")}${th("Flexible","flex","gen")}${th("Diferencia","dif","gen")}<th>Estado</th><th class="t">Comentario</th></tr></thead><tbody>`;
     gen.forEach(g=>{const d=dif(g.v),k=kG(g.ref.ceco);if(pend&&!(d>0.5&&!COM.get(k)?.Comentario))return;
-      h+=`<tr class="clk${RUB===g.ref.ceco?" sel":""}" data-r="${esc(g.ref.ceco)}"><td class="t">${esc(g.ref.ceco||"(blank)")}</td><td class="t">${esc(desc(g.ref.ceco))}</td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(d)}">${money(d)}</td><td>${d>0.5?'<span class="tag r">Sobregiro</span>':(d<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,d,{nivel:"General",rub:g.ref.ceco,real:g.v[iR()],flex:g.v[iF()],d})}</tr>`});
+      h+=`<tr class="clk${RUB===g.ref.ceco?" sel":""}" data-r="${esc(g.ref.ceco)}"><td class="t">${esc(g.ref.ceco||"(blank)")}</td><td class="t">${esc(dG(g.ref.ceco))}</td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(d)}">${money(d)}</td><td>${d>0.5?'<span class="tag r">Sobregiro</span>':(d<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,d,{nivel:"General",rub:g.ref.ceco,real:g.v[iR()],flex:g.v[iF()],d})}</tr>`});
     h+=`<tr class="gt"><td class="t" colspan="2">Grand Total</td><td>${money(tot.r)}</td><td>${money(tot.f)}</td><td class="${cls(tot.d)}">${money(tot.d)}</td><td></td><td></td></tr>`;
     $("tGen").innerHTML=h+"</tbody>";
     // detalle: Categoría con sus materiales (▸ para expandir)
@@ -165,21 +169,21 @@
     if(RUB!==null&&!rows.some(r=>r.ceco===RUB))RUB=null;   // la Categoría elegida ya no está con estos filtros
     const base=rows.filter(r=>RUB===null||r.ceco===RUB);
     const dr=LA.agrupar(base,r=>r.ceco).filter(vivo).filter(g=>blank||g.ref.ceco);
-    const vD=(g,c)=>c==="ceco"?g.ref.ceco:c==="desc"?desc(g.ref.ceco):c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
+    const vD=(g,c)=>c==="ceco"?g.ref.ceco:c==="desc"?dG(g.ref.ceco):c==="real"?g.v[iR()]:c==="flex"?g.v[iF()]:dif(g.v);
     ordenar(dr,ORD.det,vD);
     $("detRub").textContent=RUB!==null?"· "+(RUB||"(blank)"):"";
     const NC=8;
-    let d=`<thead><tr>${th("Categoría / Código SAP","ceco","det","t")}${th("Descripción","desc","det","t")}<th>Cantidad</th>${th("Real","real","det")}${th("Flexible","flex","det")}${th("Diferencia","dif","det")}<th>Estado</th><th class="t">Comentario</th></tr></thead><tbody>`;let n=0;
+    let d=`<thead><tr>${th(MCV?"Descripción cuenta / Código SAP":"Categoría / Código SAP","ceco","det","t")}${th("Descripción","desc","det","t")}<th>Cantidad</th>${th("Real","real","det")}${th("Flexible","flex","det")}${th("Diferencia","dif","det")}<th>Estado</th><th class="t">Comentario</th></tr></thead><tbody>`;let n=0;
     dr.forEach(g=>{const r=g.ref,x=dif(g.v);
       let mats=MATS.get(r.ceco)||[];
       if(pend)mats=mats.filter(m=>m.d>0.5&&!COM.get(kM(r.ceco,m))?.Comentario);
-      if(q){const enCat=(r.ceco+" "+desc(r.ceco)).toLowerCase().includes(q);
+      if(q){const enCat=(r.ceco+" "+dG(r.ceco)).toLowerCase().includes(q);
         if(!enCat)mats=mats.filter(m=>(m.cod+" "+m.desc+" "+(COM.get(kM(r.ceco,m))?.Comentario||"")).toLowerCase().includes(q));
         if(!enCat&&!mats.length)return}
       if(pend&&!mats.length)return;
       if(++n>1500)return;
       const abierto=TODO||ABIERTOS.has(r.ceco)||((q||pend)&&mats.length>0);
-      d+=`<tr class="cat ${mats.length?"clk2":""}" data-kk="${esc(r.ceco)}"><td class="t">${mats.length?`<span class="tog">${abierto?"▾":"▸"}</span>`:'<span class="tog"></span>'}${esc(r.ceco)}</td><td class="t">${esc(desc(r.ceco))}</td><td></td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(x)}">${money(x)}</td><td>${x>0.5?'<span class="tag r">Sobregiro</span>':(x<-0.5?'<span class="tag g">Ahorro</span>':"")}</td><td class="cm"></td></tr>`;
+      d+=`<tr class="cat ${mats.length?"clk2":""}" data-kk="${esc(r.ceco)}"><td class="t">${mats.length?`<span class="tog">${abierto?"▾":"▸"}</span>`:'<span class="tog"></span>'}${esc(r.ceco)}</td><td class="t">${esc(dG(r.ceco))}</td><td></td><td>${money(g.v[iR()])}</td><td>${money(g.v[iF()])}</td><td class="${cls(x)}">${money(x)}</td><td>${x>0.5?'<span class="tag r">Sobregiro</span>':(x<-0.5?'<span class="tag g">Ahorro</span>':"")}</td><td class="cm"></td></tr>`;
       if(abierto)mats.forEach(m=>{const k=kM(r.ceco,m);
         d+=`<tr class="mr"><td class="t" style="padding-left:30px">${esc(m.cod)}</td><td class="t">${esc(m.desc)}</td><td>${cant(m.cant)}</td><td>${money(m.real)}</td><td>${money(m.flex)}</td><td class="${cls(m.d)}">${money(m.d)}</td><td>${m.d>0.5?'<span class="tag r">Sobregiro</span>':(m.d<-0.5?'<span class="tag g">Ahorro</span>':"")}</td>${celda(k,m.d,{nivel:"Material",rub:"",ceco:r.ceco,mat:m.cod,dmat:m.desc,real:m.real,flex:m.flex,d:m.d})}</tr>`});
     });
