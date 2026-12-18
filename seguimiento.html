@@ -93,7 +93,11 @@
   const dif=v=>iD()>=0?v[iD()]:v[iR()]-v[iF()];
 
   async function leerComentarios(){
-    let t=null;try{if(LA.repo())t=(await LA.ghLeer("data/comentarios.csv")).text}catch(e){}
+    /* siempre la copia más reciente: con usuario por la API; sin usuario directo del repositorio (sin límite de consultas) */
+    let t=null;const R=LA.repo();
+    if(R&&store.get("tok")){try{t=(await LA.ghLeer("data/comentarios.csv")).text}catch(e){}}
+    if((t==null||t==="")&&R){try{const r=await fetch(`https://raw.githubusercontent.com/${R.o}/${R.r}/main/data/comentarios.csv?t=${Date.now()}`,{cache:"no-store",signal:AbortSignal.timeout(8000)});if(r.ok)t=await r.text()}catch(e){}}
+    if((t==null||t==="")&&R){try{t=(await LA.ghLeer("data/comentarios.csv")).text}catch(e){}}
     if(t==null||t===""){try{t=await LA.txt("data/comentarios.csv")}catch(e){t=""}}
     COM=new Map();ULT=new Map();LA.parseCsv(t).forEach(r=>{if(!r.Clave)return;COM.set(r.Clave,r);const p=r.Clave.split("|");if(p.length<3||!r.Comentario||(p[0]!=="G"&&p[0]!=="M"))return;const s=sinF(r.Clave),o=ULT.get(s);if(!o||(r.Fecha||"")>=(o.Fecha||""))ULT.set(s,r)});
   }
@@ -231,7 +235,7 @@
   const actuales=()=>F?Object.fromEntries(["cta","cat","ceco","coord","per","rub"].map(k=>[LA.DIM[k],F.sel(k)])):null;
   $("fBus").value="";setTimeout(()=>{if($("fBus").value&&document.activeElement!==$("fBus")){$("fBus").value="";pintar()}},1500);
   armar();await Promise.all([leerComentarios(),cargarDetalle(),cargarCat()]);pintar();
-  setInterval(async()=>{await leerComentarios();pintar()},180000); // comentarios de otros, cada 3 min
+  setInterval(async()=>{await leerComentarios();pintar()},60000); // comentarios de otros, cada minuto
   LA.vigilar(async()=>{armar(actuales());await Promise.all([cargarDetalle(),cargarCat()]);pintar()});
 })();
 </script>
