@@ -115,9 +115,11 @@
 
   const sinF=k=>{const p=k.split("|");if(p.length<3||!p[1].includes("~"))return k;const rp=p[1].split("~")[1];return p[0]==="G"?"G|"+rp+"|"+p[p.length-1]:p[0]==="M"?"M|"+rp+"|"+p.slice(-2).join("|"):k};
   /* comentarios: en Sobregiro y en Ahorro; solo con los mismos filtros con que se escribieron */
+  /* el comentario solo se ve si la fila sigue en el mismo Estado (Sobregiro/Ahorro) que cuando se escribió */
+  const mismoEstado=(c,d)=>{const v=parseFloat(c["R - F"]);const s=isFinite(v)?v:((+c.Real||0)-(+c.Flexible||0));return (s>0.5&&d>0.5)||(s<-0.5&&d<-0.5)};
   function celda(k,d,ctx){
     if(!(Math.abs(d)>0.5))return `<td class="cm"></td>`;
-    const c=COM.get(k),j=esc(JSON.stringify(ctx));
+    const c0=COM.get(k),c=c0&&mismoEstado(c0,d)?c0:null,j=esc(JSON.stringify(ctx));
     if(c&&c.Comentario)return `<td class="cm"><div class="txt">${esc(c.Comentario)}</div><div class="by">${esc(c.Autor||"")}${c.Fecha?" · "+esc(String(c.Fecha).slice(0,10)):""} · <button class="ed" data-k="${esc(k)}" data-c="${j}">editar</button></div></td>`;
     return `<td class="cm"><button class="add" data-k="${esc(k)}" data-c="${j}">Comentar</button></td>`;
   }
