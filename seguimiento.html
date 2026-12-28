@@ -139,10 +139,13 @@
     const rows0=LA.BASE.filter(r=>F.pasa(r)),mc=MC(),ctas=new Map();
     const rows=mc?rows0.map(r=>{const k=r.den||r.cta||"";if(!ctas.has(k))ctas.set(k,new Set());ctas.get(k).add(r.cta);return {...r,ceco:k}}):rows0;const vivo=g=>Math.abs(g.v[iR()])>0.5||Math.abs(g.v[iF()])>0.5;
     const genT=LA.agrupar(rows,r=>r.ceco).filter(vivo);const pares=new Set(rows0.map(r=>r.ceco+"\u0001"+r.cta));
+    /* KPIs: solo 01. Costo (sin 02. Recuperación = 12. TRANSFERENCIA), como "01. Costo Total" del Ejecución */
+    const costo=r=>!String(r.rub||"").startsWith("12.");const rowsK=rows.filter(costo),genK=LA.agrupar(rowsK,r=>r.ceco).filter(vivo);
+    const paresK=new Set(rows0.filter(costo).map(r=>r.ceco+"\u0001"+r.cta));
     const iO=LA.idx("Plan Original USD"),anual={o:0,r:0};
-    for(const r of LA.BASE){if(["cta","cat","ceco","coord","rub"].every(k=>F.st[k].sel.has(r[k]))){anual.o+=iO>=0?r.v[iO]:0;anual.r+=r.v[iR()]}}
+    for(const r of LA.BASE){if(costo(r)&&["cta","cat","ceco","coord","rub"].every(k=>F.st[k].sel.has(r[k]))){anual.o+=iO>=0?r.v[iO]:0;anual.r+=r.v[iR()]}}
     anual.q=anual.o-anual.r;
-    CACHE={key,rows,genT,MATS:materialesPorCeco(pares,mc),anual,mc,ctas:new Map([...ctas].map(([k,v])=>[k,[...v].sort().join(", ")]))};return CACHE}
+    CACHE={key,rows,genT,genK,MATSK:materialesPorCeco(paresK,mc),MATS:materialesPorCeco(pares,mc),anual,mc,ctas:new Map([...ctas].map(([k,v])=>[k,[...v].sort().join(", ")]))};return CACHE}
   function pintar(){
     FKV=fkCalc();
     const C=calc();MCV=C.mc;CTAS=C.ctas||new Map();const rows=C.rows,pend=false,blank=false;
@@ -150,12 +153,13 @@
     const genT=C.genT;
     const gen=genT.filter(g=>blank||g.ref.ceco);
     MATS=C.MATS;
-    const allM=[...MATS.entries()].flatMap(([ce,l])=>l.map(m=>[ce,m]));
-    const tot=genT.reduce((a,g)=>{a.r+=g.v[iR()];a.f+=g.v[iF()];a.d+=dif(g.v);return a},{r:0,f:0,d:0});
-    const sg=gen.filter(g=>dif(g.v)>0.5),sm=allM.filter(([ce,m])=>m.d>0.5);
+    const allM=[...C.MATSK.entries()].flatMap(([ce,l])=>l.map(m=>[ce,m]));
+    const genKp=C.genK.filter(g=>blank||g.ref.ceco);
+    const tot=C.genK.reduce((a,g)=>{a.r+=g.v[iR()];a.f+=g.v[iF()];a.d+=dif(g.v);return a},{r:0,f:0,d:0});
+    const sg=genKp.filter(g=>dif(g.v)>0.5),sm=allM.filter(([ce,m])=>m.d>0.5);
     const cg=sg.filter(g=>COM.get(kG(g.ref.ceco))?.Comentario).length,cm=sm.filter(([ce,m])=>COM.get(kM(ce,m))?.Comentario).length;
     const anual=C.anual;
-    const ahorro=genT.filter(g=>dif(g.v)<-0.5).reduce((a,g)=>a+dif(g.v),0),sobre=sg.reduce((a,g)=>a+dif(g.v),0);
+    const ahorro=C.genK.filter(g=>dif(g.v)<-0.5).reduce((a,g)=>a+dif(g.v),0),sobre=sg.reduce((a,g)=>a+dif(g.v),0);
     $("kpis").innerHTML=[
       ["Real",money(tot.r),"",""],["Flexible",money(tot.f),"",""],
       ["Diferencia",`<span class="${cls(tot.d)}">${money(tot.d)}</span>`,`Sobregiros <span class="pos">${money(sobre)}</span> · Ahorros <span class="neg">${money(ahorro)}</span>`,"o"],
