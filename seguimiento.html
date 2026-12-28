@@ -114,7 +114,8 @@
   const KS=["cta","cat","ceco","coord","per","rub"];
   const efect=()=>{const o={};for(const k of KS){const ok=new Set();for(const r of LA.BASE){if(KS.every(j=>j===k||F.st[j].sel.has(r[j])))ok.add(r[k])}const s=F.st[k].sel,dv=F.vals(k).filter(v=>ok.has(v));o[k]=dv.every(v=>s.has(v))?[...s]:dv.filter(v=>s.has(v))}return o};
   const esFijo=(k,E)=>{const l=((LA.FILTROS&&LA.FILTROS.principal)||{})[FJC[k]];if(!FJC[k]||!Array.isArray(l)||!l.length)return false;const L=new Set(l.map(String)),w=F.vals(k).filter(v=>L.has(v)),s=new Set(E[k]);return w.length>0&&s.size===w.length&&w.every(v=>s.has(v))};
-  const fkCalc=()=>{const E=efect(),R={};KS.forEach(k=>R[k]=F.sel(k));const p=KS.map(k=>F.todos(k)?"*":esFijo(k,R)?"F":E[k].slice().sort().join("+"));return LA.hashTxt(p.join("|"))+"~"+LA.hashTxt(p[4]+"|"+p[5])};
+  const fkCalc=()=>{const E=efect(),R={};KS.forEach(k=>R[k]=F.sel(k));const tod=k=>F.vals(k).every(v=>v===""||F.st[k].sel.has(v));   /* todo marcado (el vacío no cuenta: en la lista no se ve) = (All) del Excel */
+    const p=KS.map(k=>F.todos(k)?"*":esFijo(k,R)?"F":tod(k)?"*":E[k].slice().sort().join("+"));return LA.hashTxt(p.join("|"))+"~"+LA.hashTxt(p[4]+"|"+p[5])};
   const kG=rub=>["G",fk(),rub].join("|");
   const kM=(ceco,m)=>["M",fk(),ceco,m.item].join("|");
   const cant=v=>Math.abs(v)>0?v.toLocaleString("es-GT",{maximumFractionDigits:2}):"";
