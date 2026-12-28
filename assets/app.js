@@ -71,7 +71,7 @@ const LA = (() => {
     const api={
       st,
       pasa:r=>claves.every(k=>st[k].sel.has(r[k])),
-      todos:k=>st[k].sel.size===st[k].vals.length,
+      todos:k=>st[k].sel.size===st[k].vals.length,vals:k=>st[k].vals.slice(),
       sel:k=>[...st[k].sel],
       aplicar(def){claves.forEach(k=>{const lista=def&&def[DIM[k]];st[k].sel=lista?new Set(st[k].vals.filter(v=>lista.includes(v))):new Set(st[k].vals);if(!st[k].sel.size)st[k].sel=new Set(st[k].vals);pintar(k)})},
       limpiar(){api.aplicar(null)}
