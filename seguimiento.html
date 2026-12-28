@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/logo-blanco.png">
 <link rel="stylesheet" href="assets/app.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=20261228"></script>
 </head>
 <body>
 <nav class="nav">
@@ -110,8 +110,11 @@
   /* clave = hash de todos los filtros ~ hash de Período|Rubro (respaldo: el último comentario con el mismo Período y Rubro) */
   /* Clase de coste, Categoria y Centro de coste iguales a "Filtros del Excel" se guardan como F: la clave no cambia cuando el archivo de la semana cambia esas listas */
   const FJC={cta:"Clase de coste",cat:"Categoria",ceco:"Centro de coste"};
-  const esFijo=k=>{const l=((LA.FILTROS&&LA.FILTROS.principal)||{})[FJC[k]];if(!FJC[k]||!Array.isArray(l)||!l.length)return false;const L=new Set(l.map(String)),w=F.vals(k).filter(v=>L.has(v)),s=new Set(F.sel(k));return w.length>0&&s.size===w.length&&w.every(v=>s.has(v))};
-  const fkCalc=()=>{const p=["cta","cat","ceco","coord","per","rub"].map(k=>F.todos(k)?"*":esFijo(k)?"F":F.sel(k).slice().sort().join("+"));return LA.hashTxt(p.join("|"))+"~"+LA.hashTxt(p[4]+"|"+p[5])};
+  /* selección efectiva, igual que el Excel: lo marcado que se ve en la lista (lo que quedó marcado pero oculto por los otros filtros no cuenta) */
+  const KS=["cta","cat","ceco","coord","per","rub"];
+  const efect=()=>{const o={};for(const k of KS){const ok=new Set();for(const r of LA.BASE){if(KS.every(j=>j===k||F.st[j].sel.has(r[j])))ok.add(r[k])}const s=F.st[k].sel,dv=F.vals(k).filter(v=>ok.has(v));o[k]=dv.every(v=>s.has(v))?[...s]:dv.filter(v=>s.has(v))}return o};
+  const esFijo=(k,E)=>{const l=((LA.FILTROS&&LA.FILTROS.principal)||{})[FJC[k]];if(!FJC[k]||!Array.isArray(l)||!l.length)return false;const L=new Set(l.map(String)),w=F.vals(k).filter(v=>L.has(v)),s=new Set(E[k]);return w.length>0&&s.size===w.length&&w.every(v=>s.has(v))};
+  const fkCalc=()=>{const E=efect(),R={};KS.forEach(k=>R[k]=F.sel(k));const p=KS.map(k=>F.todos(k)?"*":esFijo(k,R)?"F":E[k].slice().sort().join("+"));return LA.hashTxt(p.join("|"))+"~"+LA.hashTxt(p[4]+"|"+p[5])};
   const kG=rub=>["G",fk(),rub].join("|");
   const kM=(ceco,m)=>["M",fk(),ceco,m.item].join("|");
   const cant=v=>Math.abs(v)>0?v.toLocaleString("es-GT",{maximumFractionDigits:2}):"";

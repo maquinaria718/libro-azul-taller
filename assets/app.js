@@ -64,7 +64,7 @@ const LA = (() => {
       pop.onkeydown=e=>{if(e.key==="Enter"&&e.target!==q){e.preventDefault();pop.querySelector('[data-a="ok"]').click()}};
       list.onchange=e=>{const v=e.target.value;e.target.checked?st[k].tmp.add(v):st[k].tmp.delete(v)};
       pop.querySelector(".tools").onclick=e=>{const a=e.target.dataset.a;if(!a)return;const f=q.value.toLowerCase();(st[k].disp||st[k].vals).filter(v=>etiqueta(k,v).toLowerCase().includes(f)).forEach(v=>a==="all"?st[k].tmp.add(v):st[k].tmp.delete(v));pintarLista()};
-      pop.querySelector(".ok").onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==="ok"){if(!st[k].tmp.size)return toast("Selecciona al menos un elemento");st[k].sel=st[k].tmp}pop.classList.remove("on");pintar(k);onChange()};
+      pop.querySelector(".ok").onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==="ok"){if(!st[k].tmp.size)return toast("Selecciona al menos un elemento");const dv=st[k].disp||st[k].vals;if(!dv.every(v=>st[k].tmp.has(v))){const t=new Set(dv.filter(v=>st[k].tmp.has(v)));if(t.size)st[k].tmp=t}st[k].sel=st[k].tmp}pop.classList.remove("on");pintar(k);onChange()};
     });
     document.addEventListener("click",()=>document.querySelectorAll(".pop.on").forEach(p=>p.classList.remove("on")));
     function pintar(k){const s=st[k],n=s.sel.size;s.el.querySelector("button span").textContent=n===s.vals.length?"(Todos)":(n===1?etiqueta(k,[...s.sel][0]):"(Varios elementos)");s.el.classList.toggle("act",n!==s.vals.length)}
